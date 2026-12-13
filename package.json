@@ -2,7 +2,9 @@
   "name": "aura-essential",
   "author": "Miguel Angel Baeyens",
   "version": "1.7.0",
-  "keywords": ["pebble-app"],
+  "keywords": [
+    "pebble-app"
+  ],
   "private": true,
   "dependencies": {
     "pebble-clay": "^1.0.4"
@@ -20,13 +22,21 @@
     "usesPermissions": [
       {
         "name": "Internet",
-        "parameters": { "domains": ["api.open-meteo.com"] },
+        "parameters": {
+          "domains": [
+            "api.open-meteo.com"
+          ]
+        },
         "reason": "To get the weather forecast",
         "required": true
       },
       {
         "name": "Internet",
-        "parameters": { "domains": ["geocoding-api.open-meteo.com"] },
+        "parameters": {
+          "domains": [
+            "geocoding-api.open-meteo.com"
+          ]
+        },
         "reason": "To search for a city in settings",
         "required": false
       },
