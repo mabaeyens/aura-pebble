@@ -4,7 +4,7 @@ A Pebble Time 2 watchface that keeps the Casio CGW-50 "Cosmo Phase" LCD look and
 
 ## Layouts
 
-Three layouts share the same design and are picked in the settings page. Quiet is the default: date and moon on top, the sun path with its countdown, a large time, then the weather on the left and the forecast on the right. Timeline moves the weather up next to the date and stacks the sun path over a full-width forecast. Stack draws the hours over the minutes, very large, with a narrow column of date and weather beside them, on the right or the left as you choose.
+Four layouts share the same design and are picked in the settings page. Quiet is the default: date and moon on top, the sun path with its countdown, a large time, then the weather on the left and the forecast on the right. Timeline moves the weather up next to the date and stacks the sun path over a full-width forecast. Stack draws the hours over the minutes, very large, with a narrow column of date and weather beside them, on the right or the left as you choose. Solar draws a dotted sun arc with the sun (or a crescent moon at night) moving along it and the percentage of the day or night gone by, a large time, the sunrise and sunset times, and the temperature with the day's low and high beside a large weather icon. It shows Bluetooth and the battery in the header, draws lit segments only, and has an optional setting for thin separator lines between its blocks.
 
 ## Settings
 

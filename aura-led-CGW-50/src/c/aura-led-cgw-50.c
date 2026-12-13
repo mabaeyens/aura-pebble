@@ -37,6 +37,7 @@
 #define PKEY_BOLD_WX 30
 #define PKEY_WX_TIME 31     // when the last weather push arrived (time_t as int)
 #define PKEY_STACK_SUN 32
+#define PKEY_SOLAR_RULES 34 // Solar: separator lines
 #define WX_STALE_S (6 * 3600)   // older than this, weather and forecast are hidden, not shown as current
 #define PKEY_COLOR_RGB 26   // set once DAY_*, NIGHT_* and ACCENT hold 0xRRGGBB instead of a palette index
 
@@ -49,13 +50,14 @@
 
 
 // Layout ids are stored on the phone and the watch, so they keep their numbers: 0 quiet, 2 timeline,
-// 3 stack. Id 1 was the Panel layout, now retired; a stored 1 is treated as quiet.
+// 3 stack, 4 solar. Id 1 was the Panel layout, now retired; a stored 1 is treated as quiet.
 typedef struct { int date_y, strip_base, time_y, time_w, time_h, hair_y, bot_y, mx, step, labels; } Geo;
-static const Geo GEO[4] = {
+static const Geo GEO[5] = {
   {  2,  37,  78, 32, 78, 157, 161,  8, 7, 1 },   // quiet
   { -1,  31,  71, 34, 82, 154, 158,  8, 7, 1 },   // 1: retired, never selected
   {  9, 131,  46, 32, 78, 0,   167,  8, 0, 1 },   // timeline
   {  0, 223,   6, 60, 92, 0,     0,  8, 0, 0 },   // stack
+  { -1,   0,  62, 36, 74, 0,     0,  6, 0, 0 },   // 4: solar (drawn from fixed rows, see paint_solar)
 };
 static int s_date_style = 4;
 static int s_layout;
@@ -88,7 +90,7 @@ static bool s_night;
 
 static Window *s_window;
 static Layer *s_canvas;
-static GFont s_f_wx, s_f_date;
+static GFont s_f_wx, s_f_wx36, s_f_date;
 
 static const char *DAYS[7] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
 static const char *MONTHS[12] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
@@ -284,7 +286,7 @@ static int draw_dots(GContext *ctx, const char *text, int x, int y, GColor on, i
 static void draw_date(GContext *ctx, struct tm *tm, int x, int y) {
   char day[4], rest[12];
   bool dots = s_date_style >= 1 && s_date_style <= 3 && s_layout < 3;
-  bool seg14 = s_date_style == 4 && s_layout < 3;
+  bool seg14 = (s_date_style == 4 && s_layout < 3) || s_layout == 4;
   for (int i = 0; i < 3; i++) day[i] = DAYS[tm->tm_wday][i] & ~0x20;
   day[3] = 0;
   char mon[4];
@@ -320,8 +322,8 @@ static void draw_date(GContext *ctx, struct tm *tm, int x, int y) {
     return;
   }
   if (seg14) {   // 14-segment LCD letters, sharp like the time
-    const int h = s_layout == 2 ? 17 : 23, gap = 2;
-    s_ghosts_on = s_ghosts;
+    const int h = s_layout == 4 ? 17 : s_layout == 2 ? 17 : 23, gap = 2;
+    s_ghosts_on = s_ghosts && s_layout != 4;   // Solar shows lit segments only
     set_aa(s_accent);
     int nx = lcd_str14(ctx, day, x, y + 6, h, gap);
     set_aa(s_fg);
@@ -539,6 +541,191 @@ static void paint_timeline(GContext *ctx, struct tm *tm, int now_min) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Solar layout: date, Bluetooth and battery on top, the sun's path as a dotted arc with the sun (or the
+// moon at night) travelling along it, the time, sunrise and sunset, the current weather, and four
+// forecast columns three hours apart. Rows are fixed, so it does not use the Geo table.
+
+static bool s_bt_ok = true;
+static bool s_solar_rules;   // draw the separator lines (off by default)
+static BatteryChargeState s_batt;
+
+static void solar_rule(GContext *ctx, int y) {
+  if (!s_solar_rules) return;
+  graphics_context_set_fill_color(ctx, s_fg);
+  graphics_fill_rect(ctx, GRect(6, y, W - 12, 1), 0, GCornerNone);
+}
+
+static void solar_vrule(GContext *ctx, int x, int y0, int y1) {
+  if (!s_solar_rules) return;
+  graphics_context_set_fill_color(ctx, s_fg);
+  graphics_fill_rect(ctx, GRect(x, y0, 1, y1 - y0), 0, GCornerNone);
+}
+
+// A number in Gothic with a small degree ring after it, centred on cx. Returns the total width.
+static int solar_deg_text(GContext *ctx, int val, GFont f, int cx, int ty, int ring_y, GColor c) {
+  char b[8];
+  snprintf(b, sizeof(b), "%d", val);
+  GSize sz = graphics_text_layout_get_content_size(b, f, GRect(0, 0, 80, 30), GTextOverflowModeFill, GTextAlignmentLeft);
+  int tot = sz.w + 7, x = cx - tot / 2;
+  graphics_context_set_text_color(ctx, c);
+  draw_text(ctx, b, f, GRect(x, ty, sz.w + 4, 24), GTextAlignmentLeft);
+  graphics_context_set_stroke_color(ctx, c);
+  graphics_draw_circle(ctx, GPoint(x + sz.w + 3, ring_y), 2);
+  return tot;
+}
+
+// Sunrise / sunset glyph: a half sun on a horizon line with an arrow above it.
+static void solar_horizon(GContext *ctx, int x, int y, bool rising) {
+  graphics_context_set_fill_color(ctx, icon_color());
+  graphics_fill_circle(ctx, GPoint(x + 7, y + 16), 6);
+  graphics_context_set_fill_color(ctx, s_bg);
+  graphics_fill_rect(ctx, GRect(x, y + 17, 16, 6), 0, GCornerNone);
+  graphics_context_set_fill_color(ctx, s_fg);
+  graphics_fill_rect(ctx, GRect(x - 1, y + 16, 16, 2), 0, GCornerNone);
+  graphics_context_set_stroke_color(ctx, s_fg);
+  tri(ctx, x + 4, y + 1, rising);
+}
+
+static void solar_bluetooth(GContext *ctx, int x, int y) {
+  GColor c = s_bt_ok ? s_fg : mix(s_fg, s_bg, 35);
+  graphics_context_set_stroke_color(ctx, c);
+  graphics_context_set_stroke_width(ctx, 2);
+  const GPoint p[6] = { {x, y + 4}, {x + 8, y + 10}, {x + 4, y + 14}, {x + 4, y}, {x + 8, y + 4}, {x, y + 10} };
+  for (int i = 0; i < 5; i++) graphics_draw_line(ctx, p[i], p[i + 1]);
+  if (!s_bt_ok) {
+    graphics_context_set_stroke_color(ctx, s_accent);
+    graphics_draw_line(ctx, GPoint(x - 1, y + 14), GPoint(x + 9, y));
+  }
+  graphics_context_set_stroke_width(ctx, 1);
+}
+
+static void solar_battery(GContext *ctx, int x, int y) {
+  graphics_context_set_stroke_color(ctx, s_fg);
+  graphics_draw_round_rect(ctx, GRect(x, y, 28, 13), 2);
+  graphics_draw_round_rect(ctx, GRect(x + 1, y + 1, 26, 11), 1);
+  graphics_context_set_fill_color(ctx, s_fg);
+  graphics_fill_rect(ctx, GRect(x + 28, y + 3, 2, 7), 0, GCornerNone);
+  int n = s_batt.charge_percent >= 67 ? 3 : s_batt.charge_percent >= 34 ? 2 : s_batt.charge_percent >= 10 ? 1 : 0;
+  graphics_context_set_fill_color(ctx, s_batt.is_charging || s_batt.charge_percent <= 20 ? s_accent : s_fg);
+  for (int i = 0; i < n; i++) graphics_fill_rect(ctx, GRect(x + 3 + i * 8, y + 3, 7, 7), 0, GCornerNone);
+}
+
+// The sun (or moon) on the dotted arc. `pct` is how far along the day (or night) we are, -1 for no marker.
+static void solar_arc(GContext *ctx, int pct, bool night) {
+  const int cx = 100, cy = 56, rx = 78, ry = 22, n = 40;
+  GColor lit = s_fg, unlit = mix(s_fg, s_bg, 52);
+  for (int i = 0; i <= n; i++) {
+    int32_t a = (TRIG_MAX_ANGLE / 2) * i / n;
+    int x = cx - rx * cos_lookup(a) / TRIG_MAX_RATIO, y = cy - ry * sin_lookup(a) / TRIG_MAX_RATIO;
+    graphics_context_set_fill_color(ctx, pct >= 0 && i * 100 <= pct * n ? lit : unlit);
+    graphics_fill_rect(ctx, GRect(x - 1, y - 1, 2, 2), 0, GCornerNone);
+  }
+  graphics_context_set_fill_color(ctx, s_fg);
+  graphics_fill_rect(ctx, GRect(6, cy, 16, 2), 0, GCornerNone);
+  graphics_context_set_fill_color(ctx, unlit);
+  graphics_fill_rect(ctx, GRect(W - 22, cy, 16, 2), 0, GCornerNone);
+  if (pct < 0) return;
+  int32_t a = (TRIG_MAX_ANGLE / 2) * pct / 100;
+  int mx = cx - rx * cos_lookup(a) / TRIG_MAX_RATIO, my = cy - ry * sin_lookup(a) / TRIG_MAX_RATIO;
+  GColor k = icon_color();
+  graphics_context_set_fill_color(ctx, k);
+  graphics_fill_circle(ctx, GPoint(mx, my), 5);
+  if (night) {   // crescent: cut a bite out of the disc
+    graphics_context_set_fill_color(ctx, s_bg);
+    graphics_fill_circle(ctx, GPoint(mx + 3, my - 1), 5);
+    return;
+  }
+  graphics_context_set_stroke_color(ctx, k);
+  static const int8_t R[8][4] = { {7,0,10,0}, {-7,0,-10,0}, {0,7,0,10}, {0,-7,0,-10}, {5,5,7,7}, {-5,5,-7,7}, {5,-5,7,-7}, {-5,-5,-7,-7} };
+  for (int i = 0; i < 8; i++) graphics_draw_line(ctx, GPoint(mx + R[i][0], my + R[i][1]), GPoint(mx + R[i][2], my + R[i][3]));
+}
+
+static void solar_clock_text(char *b, size_t n, int minutes) {
+  int h = minutes / 60 % 24;
+  if (s_time24) snprintf(b, n, "%02d:%02d", h, minutes % 60);
+  else snprintf(b, n, "%d:%02d", h % 12 ? h % 12 : 12, minutes % 60);
+}
+
+static void paint_solar(GContext *ctx, struct tm *tm, int now_min) {
+  char buf[24];
+  GFont g14 = fonts_get_system_font(FONT_KEY_GOTHIC_14), g14b = fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD);
+  GFont g24b = fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD);
+  const GColor dim = mix(s_fg, s_bg, 62);
+  const int len = s_sunset - s_sunrise;
+  const bool polar = len <= 0 || len >= 1440;
+  const bool day = now_min >= s_sunrise && now_min < s_sunset;
+  s_ghosts_on = false;   // Solar shows lit segments only
+
+  // header
+  draw_date(ctx, tm, 8, -1);
+  solar_bluetooth(ctx, 142, 6);
+  solar_battery(ctx, 164, 7);
+
+  // sun path, the sun on it, and how far along the day we are under the arch
+  int pct = -1;
+  if (!polar) pct = day ? (now_min - s_sunrise) * 100 / len : ((now_min - s_sunset + 1440) % 1440) * 100 / (1440 - len);
+  if (pct > 100) pct = 100;
+  solar_arc(ctx, pct, !day);
+  if (!polar) {
+    snprintf(buf, sizeof(buf), "%d%%", pct);
+    graphics_context_set_text_color(ctx, dim);
+    draw_text(ctx, buf, g14, GRect(70, 40, 60, 18), GTextAlignmentCenter);
+  }
+
+  // time
+  if (s_time24) snprintf(buf, sizeof(buf), "%02d:%02d", tm->tm_hour, tm->tm_min);
+  else snprintf(buf, sizeof(buf), "%d:%02d", tm->tm_hour % 12 ? tm->tm_hour % 12 : 12, tm->tm_min);
+  s_bold7 = s_bold_time;
+  lcd_centered(ctx, buf, G.time_w, G.time_h, 5, GRect(0, G.time_y, W, G.time_h));
+  s_bold7 = 0;
+
+  // sunrise and sunset
+  solar_rule(ctx, 140);
+  graphics_context_set_text_color(ctx, s_fg);
+  if (polar) {
+    draw_text(ctx, len <= 0 ? "POLAR NIGHT" : "MIDNIGHT SUN", g24b, GRect(0, 139, W, 30), GTextAlignmentCenter);
+  } else {
+    solar_clock_text(buf, sizeof(buf), s_sunrise);
+    solar_horizon(ctx, 6, 145, true);
+    draw_text(ctx, buf, g24b, GRect(26, 139, 80, 30), GTextAlignmentLeft);
+    solar_clock_text(buf, sizeof(buf), s_sunset);
+    GSize ss = graphics_text_layout_get_content_size(buf, g24b, GRect(0, 0, 100, 30), GTextOverflowModeFill, GTextAlignmentLeft);
+    solar_horizon(ctx, W - 6 - ss.w - 24, 145, false);
+    draw_text(ctx, buf, g24b, GRect(W - 6 - ss.w - 2, 139, ss.w + 6, 30), GTextAlignmentLeft);
+  }
+  solar_rule(ctx, 168);
+
+  // current weather: icon | temperature | high and low, the condition underneath
+  solar_vrule(ctx, 56, 172, 218);
+  solar_vrule(ctx, 138, 172, 218);
+  if (s_wx_show) {
+    graphics_context_set_text_color(ctx, icon_color());
+    draw_text(ctx, wx_glyph(s_wx_code, s_night), s_f_wx36, GRect(-12, 172, 84, 46), GTextAlignmentCenter);   // wide box: the sun-and-cloud glyph must not wrap
+    snprintf(buf, sizeof(buf), "%d", s_wx_temp);
+    const int tw = strlen(buf) > 2 ? 16 : 23, th = 42;
+    int bw7 = lcd_width(buf, tw, th, 3);
+    int tx = 97 - (bw7 + 27) / 2;
+    s_bold7 = s_bold_wx;
+    set_aa(s_fg);
+    lcd_str(ctx, buf, tx, 174, tw, th, 3);
+    s_bold7 = 0;
+    graphics_context_set_stroke_color(ctx, s_fg);
+    graphics_context_set_stroke_width(ctx, 2);
+    graphics_draw_circle(ctx, GPoint(tx + bw7 + 6, 178), 2);
+    graphics_context_set_stroke_width(ctx, 1);
+    graphics_context_set_text_color(ctx, s_fg);
+    draw_text(ctx, s_fahr ? "F" : "C", g24b, GRect(tx + bw7 + 11, 167, 24, 30), GTextAlignmentLeft);
+    graphics_context_set_text_color(ctx, dim);
+    draw_text(ctx, "H", g14b, GRect(143, 173, 14, 18), GTextAlignmentLeft);
+    draw_text(ctx, "L", g14b, GRect(143, 196, 14, 18), GTextAlignmentLeft);
+    solar_deg_text(ctx, s_wx_hi, g24b, 175, 167, 178, s_fg);
+    solar_deg_text(ctx, s_wx_lo, g24b, 175, 190, 201, s_fg);
+  } else {
+    lcd_str(ctx, "--", 71, 174, 23, 42, 3);
+  }
+}
+
 // Stack layout: hours over minutes, huge, with a narrow column of date and weather beside them
 // and the sun strip along the bottom edge. Without the strip, everything moves down to sit centred;
 // the offset is fixed by the full block (digits and weather, y 5..200) so it doesn't jump when weather hides.
@@ -621,6 +808,7 @@ static void canvas_update(Layer *layer, GContext *ctx) {
   s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;
   if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }
   if (s_layout == 3) { paint_stack(ctx, tm, now, now_min); return; }
+  if (s_layout == 4) { paint_solar(ctx, tm, now_min); return; }
 
   draw_date(ctx, tm, G.mx, G.date_y);
   draw_moon(ctx, W - G.mx - 9, G.date_y + 16, 9, now);
@@ -676,6 +864,9 @@ static void refresh(void) {
   layer_mark_dirty(s_canvas);
 }
 
+static void conn_handler(bool connected) { s_bt_ok = connected; refresh(); }
+static void batt_handler(BatteryChargeState st) { s_batt = st; refresh(); }
+
 static void tick_handler(struct tm *t, TimeUnits units) {
   refresh();
 }
@@ -713,6 +904,7 @@ static void inbox_received_handler(DictionaryIterator *iter, void *context) {
   GET_INT(LAYOUT, s_layout, PKEY_LAYOUT)
   GET_INT(STACK_SIDE, s_stack_left, PKEY_STACKSIDE)
   GET_BOOL(STACK_SUN, s_stack_sun, PKEY_STACK_SUN)
+  GET_BOOL(SOLAR_RULES, s_solar_rules, PKEY_SOLAR_RULES)
   if (s_layout == 1) s_layout = 0;
   GET_INT(DATE_STYLE, s_date_style, PKEY_DATESTYLE)
   GET_INT(FC_H, s_fc_hour, PKEY_FC + 1)
@@ -777,8 +969,9 @@ static void load_settings(void) {
   LOAD_INT(s_layout, PKEY_LAYOUT)
   LOAD_INT(s_stack_left, PKEY_STACKSIDE)
   LOAD_BOOL(s_stack_sun, PKEY_STACK_SUN)
+  LOAD_BOOL(s_solar_rules, PKEY_SOLAR_RULES)
   LOAD_INT(s_date_style, PKEY_DATESTYLE)
-  if (s_layout < 0 || s_layout > 3 || s_layout == 1) s_layout = 0;
+  if (s_layout < 0 || s_layout > 4 || s_layout == 1) s_layout = 0;
   if (persist_exists(PKEY_FC)) persist_read_data(PKEY_FC, s_fc_t, FC_N);
   if (persist_exists(PKEY_FC + 2)) persist_read_data(PKEY_FC + 2, s_fc_p, FC_N);
 #undef LOAD_INT
@@ -798,6 +991,7 @@ static void window_unload(Window *w) {
 
 static void init(void) {
   s_f_wx  = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_WX_26));
+  s_f_wx36 = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_WX_36));
   s_f_date  = fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD);
   load_settings();
 
@@ -807,14 +1001,21 @@ static void init(void) {
   apply_theme(localtime(&now));
   window_stack_push(s_window, true);
   tick_timer_service_subscribe(MINUTE_UNIT, tick_handler);
+  s_bt_ok = connection_service_peek_pebble_app_connection();
+  s_batt = battery_state_service_peek();
+  connection_service_subscribe((ConnectionHandlers){ .pebble_app_connection_handler = conn_handler });
+  battery_state_service_subscribe(batt_handler);
   app_message_register_inbox_received(inbox_received_handler);
   app_message_open(512, 64);   // Clay sends the whole settings dict (incl. search text, city, coordinates); keep headroom
 }
 
 static void deinit(void) {
   tick_timer_service_unsubscribe();
+  connection_service_unsubscribe();
+  battery_state_service_unsubscribe();
   window_destroy(s_window);
   fonts_unload_custom_font(s_f_wx);
+  fonts_unload_custom_font(s_f_wx36);
 }
 
 int main(void) {

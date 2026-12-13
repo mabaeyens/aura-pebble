@@ -1,7 +1,7 @@
 {
   "name": "aura-led-cgw-50",
   "author": "Miguel Angel Baeyens",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "keywords": [
     "pebble-app"
   ],
@@ -78,13 +78,20 @@
       "FC_T",
       "FC_P",
       "LAYOUT",
-      "DATE_STYLE"
+      "DATE_STYLE",
+      "SOLAR_RULES"
     ],
     "resources": {
       "media": [
         {
           "type": "font",
           "name": "FONT_WX_26",
+          "file": "fonts/WeatherIcons-Regular.ttf",
+          "characterRegex": "[\uf00d\uf002\uf014\uf013\uf01e\uf01b\uf019\uf02e\uf086]"
+        },
+        {
+          "type": "font",
+          "name": "FONT_WX_36",
           "file": "fonts/WeatherIcons-Regular.ttf",
           "characterRegex": "[\uf00d\uf002\uf014\uf013\uf01e\uf01b\uf019\uf02e\uf086]"
         },
