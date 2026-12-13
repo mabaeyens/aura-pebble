@@ -253,6 +253,11 @@ static const uint8_t DOT_GLYPHS[][7] = {
 static bool row_col_odd(int r, int c) { return (r + c) & 1; }
 
 static int draw_dots(GContext *ctx, const char *text, int x, int y, GColor on, int dot, int pitch) {
+  // On a 2 px grid a 1 px dot covers only a quarter of its cell and reads as faint. There each lit
+  // dot is a 2 x 2 block with one notched pixel (75 % coverage, still a dot) and each unlit
+  // position gets a 1 px ghost in a stronger tint than the Quiet grid uses.
+  const bool tight = pitch == 2 && dot == 1;
+  const GColor ghost = mix(s_fg, s_bg, tight ? 48 : GHOST_MIX);
   for (const char *c = text; *c; c++) {
     const char *at = *c == ' ' ? NULL : strchr(DOT_CHARS, *c);
     if (!at) { x += 3 * pitch; continue; }
@@ -260,9 +265,14 @@ static int draw_dots(GContext *ctx, const char *text, int x, int y, GColor on, i
     for (int r = 0; r < 7; r++) {
       for (int col = 0; col < 5; col++) {
         bool lit = g[r] & (0x10 >> col);
-        if (!lit && (!s_ghosts || dot >= pitch || (row_col_odd(r, col)))) continue;
-        graphics_context_set_fill_color(ctx, lit ? on : mix(s_fg, s_bg, GHOST_MIX));
-        graphics_fill_rect(ctx, GRect(x + col * pitch, y + r * pitch, dot, dot), 0, GCornerNone);
+        if (!lit && (!s_ghosts || dot >= pitch || (!tight && row_col_odd(r, col)))) continue;
+        const int px = x + col * pitch, py = y + r * pitch;
+        graphics_context_set_fill_color(ctx, lit ? on : ghost);
+        graphics_fill_rect(ctx, GRect(px, py, lit && tight ? 2 : dot, lit && tight ? 2 : dot), 0, GCornerNone);
+        if (lit && tight) {
+          graphics_context_set_fill_color(ctx, s_bg);
+          graphics_fill_rect(ctx, GRect(px + 1, py + 1, 1, 1), 0, GCornerNone);
+        }
       }
     }
     x += 6 * pitch;

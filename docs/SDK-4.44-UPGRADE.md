@@ -1,6 +1,6 @@
 # SDK 4.44 upgrade plan (parked)
 
-Status: not started. The faces build with SDK 4.33.1 (manifest v1). SDK 4.44 is installed locally but not active (`pebble sdk activate 4.33.1` is the working setting). Tested 2026-11-21 on a scratchpad copy of Aura LCD: it builds on 4.44, and `pebble convert-manifest` finds `Location` plus `Internet` for `api.open-meteo.com` and `geocoding-api.open-meteo.com`. The emulator accepted the app with and without permissions, so only a real watch proves the permissions are enough.
+Status (2026-12-13): Aura LCD 1.7.0 is the first face on SDK 4.44 (manifest v2), with `usesPermissions` written by hand (`convert-manifest` merges the two Internet domains and drops the reasons, so only take its `characterRegex` change). SDK 4.44 is now the active SDK. Essential, Sky and Cityscape are still to do. Tested 2026-11-21 on a scratchpad copy of Aura LCD: it builds on 4.44, and `pebble convert-manifest` finds `Location` plus `Internet` for `api.open-meteo.com` and `geocoding-api.open-meteo.com`. The emulator accepted the app with and without permissions, so only a real watch proves the permissions are enough.
 
 ## Why
 

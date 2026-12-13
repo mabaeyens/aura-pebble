@@ -1,7 +1,7 @@
 {
   "name": "aura-led-cgw-50",
   "author": "Miguel Angel Baeyens",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "keywords": [
     "pebble-app"
   ],
@@ -17,6 +17,25 @@
     "capabilities": [
       "configurable",
       "location"
+    ],
+    "usesPermissions": [
+      {
+        "name": "Internet",
+        "parameters": { "domains": ["api.open-meteo.com"] },
+        "reason": "To get the weather forecast",
+        "required": true
+      },
+      {
+        "name": "Internet",
+        "parameters": { "domains": ["geocoding-api.open-meteo.com"] },
+        "reason": "To search for a city in settings",
+        "required": false
+      },
+      {
+        "name": "Location",
+        "reason": "To show the weather where you are",
+        "required": false
+      }
     ],
     "targetPlatforms": [
       "emery"
@@ -67,7 +86,7 @@
           "type": "font",
           "name": "FONT_WX_26",
           "file": "fonts/WeatherIcons-Regular.ttf",
-          "characterRegex": "[]"
+          "characterRegex": "[\uf00d\uf002\uf014\uf013\uf01e\uf01b\uf019\uf02e\uf086]"
         },
         {
           "type": "bitmap",

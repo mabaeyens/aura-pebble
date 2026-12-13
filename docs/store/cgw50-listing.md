@@ -20,6 +20,12 @@ Inspired by the Casio CGW-50 "Cosmo Phase". An independent, non-commercial tribu
 
 Credits: digit rendering adapted from PT2-LCD221 by Kicou (MIT); segment shapes from the 7-Segment font by Jan Bobrowski and DSEG14 by Keshikan, and Weather Icons by Erik Flowers (all SIL OFL 1.1); weather data by Open-Meteo.com (CC BY 4.0).
 
+## Release notes (1.7.0)
+
+Rebuilt with the current Pebble SDK, so the face now declares the permissions it uses and the Pebble app asks you to approve them: Internet to Open-Meteo for the forecast (required) and for city search in the settings (optional), and Location for the weather where you are (optional, pick a city in the settings instead).
+
+The 5x7 dot-matrix date is much easier to read in the Timeline layout: lit dots are bigger and the unlit ones are stronger.
+
 ## Release notes (1.6.0)
 
 New: a "Stack: show sun line" setting. Turn it off and Stack drops the sun strip and centres the time, date and weather with more room around the digits. Thanks to Craig Oliver (PurpleGuitar) for the idea and the pull request. Fixed: in Timeline the Dot matrix, Bold dots and hybrid date styles showed the system font instead of dots. They now draw as dots. Changed: in Timeline the temperature at the top right and the low and high under the sun strip are now in the same 7-segment digits as the time, instead of two different system font sizes.
