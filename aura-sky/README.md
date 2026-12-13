@@ -61,6 +61,10 @@ The store icons and banner are regenerated with `scripts/make-icons.sh` and `scr
 
 At the top of `src/c/aura-sky.c`: `HORIZON_PCT` (sky against ground), the `DAWN_*`, `GOLDEN_BEFORE_MIN` and `DUSK_AFTER_MIN` phase lengths, `ANIM_MS` and `SHAKE_TICKS` (how long a shake keeps it moving; 0 makes the hero static), `CLOUD_DRIFT_PX`, `RAIN_FALL_PX`, `DITHER_ROWS`, `SUN_RADIUS`, `HOURLY_COLS`. Palettes are in `sky_stops()`, `ground_colors()` and `cloud_colors()`.
 
+## Privacy
+
+The watch has no internet. The phone fetches the weather from Open-Meteo, using the phone's GPS position or the city you picked in the settings, and city searches in the settings page go to Open-Meteo's geocoder. If you add your own AEMET key, the phone sends it to `opendata.aemet.es` to get the official forecast in Spain, and the key stays in the app's settings on the phone. The app declares exactly the permissions it uses, and the Pebble app asks you to approve them: Internet to `api.open-meteo.com` (the forecast, required), `air-quality-api.open-meteo.com` (air quality, optional), `geocoding-api.open-meteo.com` (city search, optional) and `opendata.aemet.es` (AEMET in Spain, optional), and Location (the weather where you are, optional: without it, pick a city in the settings). There are no accounts and no analytics, and the app stores its settings only on the phone and the watch.
+
 ## Fonts and licenses
 
 Text is set in Atkinson Hyperlegible Next Bold (SIL OFL 1.1, copyright The Atkinson Hyperlegible Next Project Authors) and conditions use the Weather Icons font (SIL OFL 1.1, copyright Erik Flowers). Both are subset to the glyphs used and bundled with their licenses in `resources/fonts/`. The code is MIT.

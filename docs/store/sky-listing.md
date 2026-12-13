@@ -33,7 +33,11 @@ The last forecast is kept on the watch, so the sky is there the moment you open 
 
 Free and open source. Pebble Time 2 only.
 
-## What is new in 1.0.1
+## What is new in 1.1.0
+
+Rebuilt with the current Pebble SDK, so the app now declares the permissions it uses and the Pebble app asks you to approve them: Internet to Open-Meteo for the forecast (required), for air quality and for city search in the settings (optional), Internet to opendata.aemet.es for the official AEMET forecast in Spain (optional, only if you add your own key), and Location for the weather where you are (optional, pick a city in the settings instead). No visual change.
+
+## What was new in 1.0.1
 
 The sky now follows the light of the city you picked, not the clock on your wrist. Sunrise and sunset are compared in absolute time, so a city in another time zone shows its own dawn, day, dusk or night.
 
