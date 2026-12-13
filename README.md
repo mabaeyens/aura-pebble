@@ -33,7 +33,7 @@ set `pebble.watchapp.watchface` to `true` in `package.json`.
 
 ## Privacy
 
-The watch has no internet. The phone fetches the weather from Open-Meteo, using the phone's GPS position or the city you picked in the settings, and city searches in the settings page go to Open-Meteo's geocoder. The face declares exactly the permissions it uses, and the Pebble app asks you to approve them: Internet to `api.open-meteo.com` (the forecast, required), Internet to `geocoding-api.open-meteo.com` (city search, optional), Location (the weather where you are, optional: without it, pick a city in the settings) and Health (steps and heart rate for the complications, optional, read on the watch and never sent anywhere). There are no accounts, no analytics and no API keys, and the face stores its settings only on the phone and the watch.
+The watch has no internet. The phone fetches the weather from Open-Meteo, using the phone's GPS position or the city you picked in the settings, and city searches in the settings page go to Open-Meteo's geocoder. The face declares exactly the permissions it uses, and the Pebble app asks you to approve them: Internet to `api.open-meteo.com` (the forecast, required), Internet to `geocoding-api.open-meteo.com` (city search, optional), Location (the weather where you are, optional: without it, pick a city in the settings) and Health (steps and heart rate for the complications, optional, read on the watch and never sent anywhere). The permission prompts need the Pebble phone app 2.0.0 or later. There are no accounts, no analytics and no API keys, and the face stores its settings only on the phone and the watch.
 
 ## Documentation
 
