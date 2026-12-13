@@ -1,7 +1,7 @@
 {
   "name": "aura-cityscape-weather",
   "author": "Miguel Angel Baeyens",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "keywords": [
     "pebble-app"
   ],
@@ -17,6 +17,37 @@
     "capabilities": [
       "configurable",
       "location"
+    ],
+    "usesPermissions": [
+      {
+        "name": "Internet",
+        "parameters": { "domains": ["api.open-meteo.com"] },
+        "reason": "To get the weather forecast",
+        "required": true
+      },
+      {
+        "name": "Internet",
+        "parameters": { "domains": ["air-quality-api.open-meteo.com"] },
+        "reason": "To show air quality",
+        "required": false
+      },
+      {
+        "name": "Internet",
+        "parameters": { "domains": ["geocoding-api.open-meteo.com"] },
+        "reason": "To search for a city in settings",
+        "required": false
+      },
+      {
+        "name": "Internet",
+        "parameters": { "domains": ["opendata.aemet.es"] },
+        "reason": "To get the official AEMET forecast in Spain with your own key",
+        "required": false
+      },
+      {
+        "name": "Location",
+        "reason": "To show the weather where you are",
+        "required": false
+      }
     ],
     "targetPlatforms": [
       "emery"

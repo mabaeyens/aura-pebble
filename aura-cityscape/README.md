@@ -54,6 +54,10 @@ Other knobs sit at the top of `src/c/aura-cityscape.c`: the height of the scene,
 
 The store art is regenerated with `tools/make-icons.py` and `tools/make-banner.py` (Pillow).
 
+## Privacy
+
+The watch has no internet. The phone fetches the weather from Open-Meteo, using the phone's GPS position or the city you picked in the settings, and city searches in the settings page go to Open-Meteo's geocoder. If you add your own AEMET key, the phone sends it to `opendata.aemet.es` to get the official forecast in Spain, and the key stays in the app's settings on the phone. The app declares exactly the permissions it uses, and the Pebble app asks you to approve them: Internet to `api.open-meteo.com` (the forecast, required), `air-quality-api.open-meteo.com` (air quality, optional), `geocoding-api.open-meteo.com` (city search, optional) and `opendata.aemet.es` (AEMET in Spain, optional), and Location (the weather where you are, optional: without it, pick a city in the settings). There are no accounts and no analytics, and the app stores its settings only on the phone and the watch.
+
 ## Fonts and licenses
 
 The code is MIT, like the rest of the repository. Two fonts are bundled, both under the SIL Open Font License 1.1, and their license texts sit next to them in `resources/fonts/`: Atkinson Hyperlegible Next Bold (Braille Institute) for all text, and Weather Icons (Erik Flowers) for the condition glyphs. Both are subset to the characters the app uses.
