@@ -1,3 +1,7 @@
+## What is new in 1.7.0
+
+- Rebuilt with the current Pebble SDK, so the face now declares the permissions it uses and the Pebble app asks you to approve them: Internet to Open-Meteo for the forecast (required) and for city search in the settings (optional), Location for the weather where you are (optional, pick a city in the settings instead), and Health for the steps and heart rate complications (optional, read on the watch and never sent anywhere).
+
 ## What is new in 1.6.0
 
 Much lighter on the battery: the face now redraws once a minute. Before, every heart rate reading and every step change redrew it, and each redraw is a lot of work.
