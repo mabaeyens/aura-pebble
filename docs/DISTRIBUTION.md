@@ -23,12 +23,27 @@ No formal human review gate is documented; a listing goes live once the assets a
 ## Release checklist (per face)
 
 - [ ] `package.json`: `displayName`, a real v4 `uuid` (`uuidgen`), `version` = `major.minor.0`, `emery` present in `targetPlatforms`, `watchapp.watchface = true`.
+- [ ] `package.json` has a `usesPermissions` entry (with `reason` and `required`) for every host and API the face uses; see Permissions below.
 - [ ] `pebble build` clean; check the memory-usage report is within budget.
 - [ ] Sanity-check on the `emery` emulator, plus at least the round `chalk` layout.
 - [ ] Screenshot(s) captured for each supported platform.
 - [ ] 25x25 PNG menu image ready (`docs/store/menu-icon.png`).
 - [ ] README and source URL current; version bumped.
 - [ ] Publish, then confirm the live listing renders and installs on the real watch.
+
+## Permissions (manifest v2)
+
+Since SDK 4.44 the `.pbw` is marked `manifestVersion: 2` and the Pebble app asks the user to approve each declared permission when the face is installed. Without a declaration a v2 app has no internet and no location, so weather silently stops. Declare them in `package.json` under `pebble.usesPermissions`, once, with a short reason and whether the face works without it:
+
+```json
+"usesPermissions": [
+  { "name": "Internet", "parameters": { "domains": ["api.open-meteo.com"] }, "reason": "To get the weather forecast", "required": true },
+  { "name": "Internet", "parameters": { "domains": ["geocoding-api.open-meteo.com"] }, "reason": "To search for a city in settings", "required": false },
+  { "name": "Location", "reason": "To show the weather where you are", "required": false }
+]
+```
+
+Each Internet host is its own entry and covers its subdomains. Add `Health` for steps and heart rate. Keep `capabilities` too. List the same permissions in the README Privacy section and on the website privacy page. Minimum phone app: Pebble mobile app **2.0.0 or later** (permissions are on for everyone from 2.0.0; `reason` and `required` need 1.18.0.1 and are ignored by older apps; behaviour on apps older than 1.16 is not documented). After building, check `appinfo.json` in the `.pbw` for `manifestVersion` 2 and the permission list. The emulator does not enforce permissions, so the first install on a real watch (mobile app 2.0.0 or later) is the real test: accept the prompt, then confirm weather, GPS and, where used, health.
 
 **Never publish without an explicit go-ahead.** It's outward-facing and hard to walk back.
 

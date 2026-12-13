@@ -16,7 +16,7 @@ Weather, forecast and sun times come from [Open-Meteo](https://open-meteo.com), 
 
 ## Privacy
 
-The watch has no internet. The phone sends your location to Open-Meteo to get the weather: the phone's GPS position rounded to two decimals (about 1 km), or the city you picked in the settings. City searches in the settings page are sent to Open-Meteo's geocoder as you type. The face declares exactly the permissions it uses, and the Pebble app asks you to approve them: Internet to `api.open-meteo.com` (the forecast, required), Internet to `geocoding-api.open-meteo.com` (city search in the settings, optional) and Location (the phone's position for the weather where you are, optional: without it, pick a city in the settings). Nothing else leaves the phone, there are no accounts, no analytics and no API keys, and the face stores its settings only on the phone and the watch.
+The watch has no internet. The phone sends your location to Open-Meteo to get the weather: the phone's GPS position rounded to two decimals (about 1 km), or the city you picked in the settings. City searches in the settings page are sent to Open-Meteo's geocoder as you type. The face declares exactly the permissions it uses, and the Pebble app asks you to approve them: Internet to `api.open-meteo.com` (the forecast, required), Internet to `geocoding-api.open-meteo.com` (city search in the settings, optional) and Location (the phone's position for the weather where you are, optional: without it, pick a city in the settings). The permission prompts need the Pebble phone app 2.0.0 or later. Nothing else leaves the phone, there are no accounts, no analytics and no API keys, and the face stores its settings only on the phone and the watch.
 
 ## Design origin
 

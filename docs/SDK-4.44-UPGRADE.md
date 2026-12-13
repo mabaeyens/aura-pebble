@@ -1,6 +1,6 @@
-# SDK 4.44 upgrade plan (parked)
+# SDK 4.44 upgrade plan (done, real-watch checks pending)
 
-Status (2026-12-13): Aura LCD 1.7.0 is the first face on SDK 4.44 (manifest v2), with `usesPermissions` written by hand (`convert-manifest` merges the two Internet domains and drops the reasons, so only take its `characterRegex` change). SDK 4.44 is now the active SDK. Essential has its block written (2026-12-13, unreleased): `Health` is declared optional, and the package builds on 4.33.1 as well, which is the CloudPebble proxy. Sky and Cityscape are still to do. Tested 2026-11-21 on a scratchpad copy of Aura LCD: it builds on 4.44, and `pebble convert-manifest` finds `Location` plus `Internet` for `api.open-meteo.com` and `geocoding-api.open-meteo.com`. The emulator accepted the app with and without permissions, so only a real watch proves the permissions are enough.
+Status (2026-12-13): done for all four live apps, released as Aura LCD 1.7.0, Aura Essential 1.7.0, Aura Sky 1.1.0 and Aura Cityscape 1.1.0. `usesPermissions` is written by hand in each `package.json` (`convert-manifest` merges the Internet hosts and drops the reasons, so only its `characterRegex` change was taken). SDK 4.44 is the active SDK and pebble-tool is 5.3.3. Still outstanding: real-watch checks on all four (permission prompt, weather, GPS, Health on Essential, AEMET and the Clay or openURL settings page on Sky and Cityscape), the CloudPebble build of `cloudpebble-essential` (synced, not yet built), and a real-device test on an app older than 2.0.0 if one is at hand (the minimum itself is documented below). Phase 4 (toolchain notes) is done: `CLAUDE.md`, `docs/DISTRIBUTION.md` and the release skill carry the permission rules.
 
 ## Why
 
@@ -43,5 +43,5 @@ Update the toolchain notes in `CLAUDE.md` (the `pebble clean` rule may be obsole
 ## Risks
 
 - A missed domain makes weather stop silently on the phone; the checklist is the only guard.
-- A v2 app on an old phone app version may not run; the minimum app version is unchecked.
+- **Minimum phone app version (2026-12-13).** Pebble's plugin and permissions guide (developer.repebble.com/guides/plugins/preview) gives the anchors: permissions exist from mobile app 1.16 (preview, switched on in Settings, Plugins, Plugins / permissions preview, in 1.16 to 1.18) and are on for everyone from **2.0.0**. `reason` and `required` in `usesPermissions` need **1.18.0.1**, and older app versions ignore both, so on 1.18.0 the prompt still works and just has no reasons or Required/Optional split. So the supported minimum is **Pebble mobile app 2.0.0 or later**. The guide does not say what a manifest v2 `.pbw` does on an app older than 1.16, and the store listing data has no minimum-app field (only `compatibility.ios.min_js_version: 1`), so that case is unverified.
 - Rollback is a normal patch release that reverts the manifest.
