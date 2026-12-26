@@ -67,6 +67,7 @@
 
 ## Pending
 
+- Decide whether Essential, Sky and Cityscape round the phone's position to two decimals before sending it, as LCD does. Each would need a new release, and the askmira.es privacy pages would change with them.
 - Essential battery: read the dashboard again about 2026-12-05, once 1.6.0 has been out two weeks, and compare with 1.5.0 (default mode 0.65% CPU, 73 µA, -16%; second mode 3.42% CPU, -50%). If the default stays well above LCD (0.07% CPU, 10 µA), split the face into a top layer that repaints only when steps, battery or weather change and a time layer that repaints each minute.
 - Real-watch check of Aura LCD 1.7.0 (Timeline dot-matrix dates with the brighter 5x7 dots and the 7-segment temperatures, Stack sun-line toggle). The permission prompt appeared on the watch's phone and was accepted. Timeline keeps its 2 px grid and the icon left of the temperature, so its bold dots stay smaller than Quiet's 3 px; a Quiet-sized date with the weather as a top-right column was tried and rejected.
 - Aura LCD 1.8.0 on the dashboard by hand: replace the listing screenshots with the five in `docs/store/lcd-1.8.0-upload/` (delete the GIF that `pebble publish` uploaded and the old shots), paste the four-layout description from `docs/store/cgw50-listing.md`, and add the changelog. `pebble publish` only replaces screenshots as part of a new release.
