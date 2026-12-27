@@ -5,6 +5,7 @@
 
 var Clay = require('pebble-clay');
 var clayConfig = require('./config');
+var previewData = require('./preview-data');
 
 // Runs on the generated config page (injected via toString, so it must be fully
 // self-contained). Gives the page an Aura identity instead of the plain default:
@@ -39,6 +40,139 @@ function clayStyle() {
     hd.id = 'aura-hd';
     hd.innerHTML = '<div class="wm">AURA</div><div class="sub">LED CGW-50 watchface</div>';
     document.body.insertBefore(hd, document.body.firstChild);
+  });
+
+  // Live preview under the header: a capture of the chosen layout, recoloured the way the watch would
+  // (the preset table, contrast rules and automatic accent mirror apply_theme in the C).
+  clayConfig.on(clayConfig.EVENTS.AFTER_BUILD, function () {
+    var shots = clayConfig.meta && clayConfig.meta.userData && clayConfig.meta.userData.preview;
+    if (!shots) { return; }
+
+    // [day bg, day fg, day accent, night bg, night fg, night accent]
+    var PRESETS = {
+      1: [0xAAFFAA, 0x000000, 0x005500, 0x005500, 0xAAFFAA, 0xAAFF00],
+      2: [0xFFFFFF, 0x000000, 0xAA0000, 0x000000, 0xFFFFFF, 0xFFFF00],
+      3: [0xFFFF00, 0x000000, 0x0000AA, 0x000000, 0xFFFF00, 0xFFFFFF],
+      4: [0xFFFFFF, 0x000000, 0x0055AA, 0x000000, 0xFFFFFF, 0x00AAFF],
+      5: [0xFFFFAA, 0x000000, 0xAA0000, 0x000000, 0xFFAA00, 0xFF5500],
+      6: [0xAAFFFF, 0x000055, 0x0055FF, 0x000055, 0xAAFFFF, 0x00AAFF],
+      13: [0xFFFFFF, 0x000000, 0x555500, 0x000000, 0xFFFFFF, 0xAAFF00]   // Aura at 18 degrees
+    };
+    // separator lines as [x, y, width, height], painted out when the setting is off
+    var LINES = {
+      '0': [[0, 35, 200, 1], [0, 73, 200, 1], [0, 160, 200, 1], [103, 35, 1, 38], [103, 160, 1, 68]],
+      '2': [[0, 35, 200, 1], [0, 124, 200, 1], [0, 165, 200, 1], [103, 124, 1, 41]],
+      '4': [[0, 25, 200, 1], [0, 57, 200, 1], [0, 140, 200, 1], [0, 168, 200, 1], [56, 168, 1, 60], [138, 168, 1, 60]],
+      '3_0_1': [[140, 0, 1, 206], [140, 88, 60, 1], [140, 120, 60, 1], [0, 206, 200, 1]],
+      '3_1_1': [[59, 0, 1, 206], [0, 88, 59, 1], [0, 120, 59, 1], [0, 206, 200, 1]],
+      '3_0_0': [[140, 0, 1, 228], [140, 96, 60, 1], [140, 132, 60, 1]],
+      '3_1_0': [[59, 0, 1, 228], [0, 96, 59, 1], [0, 132, 59, 1]]
+    };
+
+    var wrap = document.createElement('div');
+    wrap.id = 'aura-preview';
+    wrap.style.cssText = 'display:flex;justify-content:center;gap:12px;margin:16px 12px 4px;';
+    var note = document.createElement('div');
+    note.style.cssText = 'text-align:center;color:#8aa0b6;font-size:12px;margin:0 16px;';
+    var hd = document.getElementById('aura-hd');
+    var anchor = hd ? hd.nextSibling : document.body.firstChild;
+    document.body.insertBefore(wrap, anchor);
+    document.body.insertBefore(note, anchor);
+
+    function val(key, fallback) {
+      var item = clayConfig.getItemByMessageKey(key);
+      return item ? item.get() : fallback;
+    }
+    function num(key, fallback) {
+      var n = parseInt(val(key, fallback), 10);
+      return isNaN(n) ? fallback : n;
+    }
+    function rgb(c) { return [(c >> 16) & 255, (c >> 8) & 255, c & 255]; }
+    function luma(c) { var a = rgb(c); return (a[0] * 299 + a[1] * 587 + a[2] * 114) / 85; }   // 0..3000, as in the C
+    function mix(a, b, t) {   // t of a, the rest of b, snapped to the 64 colours
+      return [0, 1, 2].map(function (i) { return Math.round((a[i] * t + b[i] * (1 - t)) / 85) * 85; });
+    }
+
+    function colours(night) {
+      var preset = num('PRESET', 0);
+      if (preset >= 7) { preset = 13; }
+      var p = PRESETS[preset];
+      var bg = p ? p[night ? 3 : 0] : num(night ? 'NIGHT_BG' : 'DAY_BG', night ? 0 : 0xFFFFFF);
+      var fg = p ? p[night ? 4 : 1] : num(night ? 'NIGHT_FG' : 'DAY_FG', night ? 0xFFAA00 : 0);
+      if (Math.abs(luma(fg) - luma(bg)) < 600) { fg = luma(bg) > 1500 ? 0 : 0xFFFFFF; }
+      var acc;
+      var auto = val('ACCENT_AUTO', true);
+      if (!auto) { acc = num('ACCENT', 0xFF5500); }
+      else if (p) { acc = p[night ? 5 : 2]; }
+      else {
+        var h = new Date().getHours();
+        acc = night ? 0xFF5500 : h < 5 || h >= 21 ? 0x5500AA : h < 7 ? 0xFF00AA : h < 10 ? 0x0055FF :
+              h < 15 ? 0x0055AA : h < 18 ? 0xFF5500 : 0xFF0055;
+      }
+      if (!(preset === 13 && auto) && Math.abs(luma(acc) - luma(bg)) < 600) { acc = fg; }
+      return { bg: rgb(bg), fg: rgb(fg), acc: rgb(acc) };
+    }
+
+    var images = {};
+    function image(key, done) {
+      if (images[key]) { if (images[key].complete) { done(images[key]); } return; }
+      var img = new Image();
+      img.onload = function () { done(img); };
+      images[key] = img;
+      img.src = shots[key];
+    }
+
+    function paint(canvas, img, key, c, lines) {
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      var data = ctx.getImageData(0, 0, 200, 228);
+      var d = data.data, seen = {};
+      for (var i = 0; i < d.length; i += 4) {
+        var id = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2];
+        var out = seen[id];
+        if (!out) {
+          var r = d[i], g = d[i + 1], b = d[i + 2];
+          // grey is text colour over background, red to pink is accent over background
+          out = r - g > 40 ? mix(c.acc, c.bg, 1 - g / 255) : mix(c.fg, c.bg, 1 - (r + g + b) / 765);
+          seen[id] = out;
+        }
+        d[i] = out[0]; d[i + 1] = out[1]; d[i + 2] = out[2];
+      }
+      ctx.putImageData(data, 0, 0);
+      if (!lines) {
+        ctx.fillStyle = 'rgb(' + c.bg.join(',') + ')';
+        LINES[key].forEach(function (l) { ctx.fillRect(l[0], l[1], l[2], l[3]); });
+      }
+    }
+
+    function render() {
+      var layout = String(val('LAYOUT', '0'));
+      var key = layout === '3' ? '3_' + num('STACK_SIDE', 0) + '_' + (val('STACK_SUN', true) ? 1 : 0) : layout;
+      if (!shots[key]) { key = '0'; }
+      var theme = num('THEME', 0);
+      var faces = theme === 1 ? [false] : theme === 2 ? [true] : [false, true];
+      var lines = val('DIVIDERS', true);
+      image(key, function (img) {
+        wrap.innerHTML = '';
+        faces.forEach(function (night) {
+          var canvas = document.createElement('canvas');
+          canvas.width = 200;
+          canvas.height = 228;
+          canvas.style.cssText = 'width:46%;max-width:200px;border-radius:12px;border:3px solid #2a3340;';
+          wrap.appendChild(canvas);
+          paint(canvas, img, key, colours(night), lines);
+        });
+      });
+      note.textContent = (theme === 0 ? 'Day and night' : 'Preview') +
+        ' with sample data. Date lettering, bold digits and unlit segments are not shown.';
+    }
+
+    ['LAYOUT', 'STACK_SIDE', 'STACK_SUN', 'DIVIDERS', 'THEME', 'PRESET', 'DAY_BG', 'DAY_FG', 'NIGHT_BG', 'NIGHT_FG',
+     'ACCENT_AUTO', 'ACCENT'].forEach(function (k) {
+      var item = clayConfig.getItemByMessageKey(k);
+      if (item) { item.on('change', render); }
+    });
+    render();
   });
 
   // The accent colour picker only matters while "Automatic" is off.
@@ -145,6 +279,8 @@ function clayStyle() {
     var s = JSON.parse(localStorage.getItem('clay-settings'));
     if (!s) { return; }
     var changed = false;
+    // the mood themes (7..12) became Aura (13)
+    if (parseInt(s.PRESET, 10) >= 7 && s.PRESET !== '13') { s.PRESET = '13'; changed = true; }
     ['DAY_BG', 'DAY_FG', 'NIGHT_BG', 'NIGHT_FG', 'ACCENT'].forEach(function (k) {
       if (typeof s[k] !== 'string') { return; }
       var i = parseInt(s[k], 10);
@@ -157,7 +293,7 @@ function clayStyle() {
   } catch (e) {}
 })();
 
-var clay = new Clay(clayConfig, clayStyle);
+var clay = new Clay(clayConfig, clayStyle, { userData: { preview: previewData } });
 
 function settings() {
   try { return JSON.parse(localStorage.getItem('clay-settings')) || {}; }

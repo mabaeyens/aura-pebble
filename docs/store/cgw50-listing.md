@@ -14,11 +14,15 @@ A calm LCD watchface for the Pebble Time 2: sharp 7-segment time, a sun path wit
 
 A watchface that keeps the look of a classic Casio LCD and reorganises it for reading at a glance. The time is drawn in sharp slanted 7-segment digits and the date in 14-segment LCD letters. Under the date, a small LCD arch shows the sun's path with the time left until sunset (or sunrise at night). The bottom shows the current temperature with the day's low and high, and the next 12 hours of temperature and rain chance. After sunset the face turns negative with amber digits. Thin lines separate the blocks, and you can turn them off.
 
-Four layouts (Quiet, Timeline, Stack and Solar), 13 colour themes with a day and a night look (including one that follows the weather), accent, date lettering, 24 hour or 12 hour time and units are all set in the settings page. Weather, forecast and sun times come from Open-Meteo, with a worldwide city search or the phone's GPS. No account or API key.
+Four layouts (Quiet, Timeline, Stack and Solar), your own colours, six fixed themes and the Aura theme that follows the temperature, each with a day and a night look, accent, date lettering, 24 hour or 12 hour time and units are all set in the settings page. Weather, forecast and sun times come from Open-Meteo, with a worldwide city search or the phone's GPS. No account or API key.
 
 Inspired by the Casio CGW-50 "Cosmo Phase". An independent, non-commercial tribute, not affiliated with or endorsed by Casio. Free and open source.
 
 Credits: digit rendering adapted from PT2-LCD221 by Kicou (MIT); segment shapes from the 7-Segment font by Jan Bobrowski and DSEG14 by Keshikan, and Weather Icons by Erik Flowers (all SIL OFL 1.1); weather data by Open-Meteo.com (CC BY 4.0).
+
+## Release notes (1.10.0)
+
+New: the settings page shows a live preview of the face as you change layout, colours and separator lines. The sun path in Quiet, Timeline and Stack is now a dotted arc with the sun, or a crescent moon at night, travelling along it, so it no longer looks like the forecast. New Aura colour theme: the accent follows the current temperature and each forecast bar takes the colour of its hour. It replaces the mood themes and "Follow the weather", and anyone using one of those moves to it. Fixed: the weather icons are now centred whatever the weather.
 
 ## Release notes (1.9.0)
 

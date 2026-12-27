@@ -3,7 +3,7 @@ var pkg = require('../../package.json');
 // Clay settings schema for the Aura LCD watchface.
 // Values are strings that the C parses as ints (see tuple_int in aura-led-cgw-50.c).
 //  - THEME: 0 automatic (negative after sunset), 1 always day, 2 always night.
-//  - PRESET: 0 custom, 1-12 pre-built themes, 13 follows the weather (table in the C).
+//  - PRESET: 0 custom, 1-6 pre-built themes, 13 Aura (accent and forecast follow the temperature) (table in the C).
 //  - DAY_* / NIGHT_* pick background and digit colours for each theme from the full 64-colour
 //    Pebble palette (Clay colour pickers, sent as 0xRRGGBB). If a pick leaves almost no contrast the
 //    C falls back to black or white digits, so a bad choice can never hide the time.
@@ -24,13 +24,7 @@ var PRESET_OPTIONS = [
   { "label": "Paper and ink", "value": "4" },
   { "label": "Sand and amber", "value": "5" },
   { "label": "Sky", "value": "6" },
-  { "label": "Mood: sunny", "value": "7" },
-  { "label": "Mood: rain", "value": "8" },
-  { "label": "Mood: storm", "value": "9" },
-  { "label": "Mood: snow", "value": "10" },
-  { "label": "Mood: fog", "value": "11" },
-  { "label": "Mood: sunset", "value": "12" },
-  { "label": "Follow the weather", "value": "13" }
+  { "label": "Aura (colours follow the temperature)", "value": "13" }
 ];
 
 // The weather location is a worldwide city search (SEARCH), not a fixed list:
