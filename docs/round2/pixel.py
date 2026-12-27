@@ -456,15 +456,16 @@ BODIES = {
   for (int i = 0; i < 3; i++) {
     int cx = 130 + (i - 1) * 66;
     snprintf(buf, sizeof(buf), "%d:00", (t->tm_hour + i + 1) % 24);
-    text(ctx, cx - text_width(buf, 2) / 2, 180, buf, 2, th->dim);
-    draw_icon(ctx, cx - 11, 195, CODE[i], 2, false);
+    text(ctx, cx - text_width(buf, 2) / 2, 178, buf, 2, th->dim);
+    draw_icon(ctx, cx - 11, 192, CODE[i], 2, false);
     number(buf, sizeof(buf), true, TEMP[i]);
-    text(ctx, cx - text_width(buf, 2) / 2, 214, buf, 2, temp_color(TEMP[i]));
+    text(ctx, cx - text_width(buf, 2) / 2, 210, buf, 2, temp_color(TEMP[i]));
   }
   if (s_cfg.lines) {
-    fill(ctx, 97, 175, 1, 54, th->rule);
-    fill(ctx, 163, 175, 1, 54, th->rule);
+    fill(ctx, 97, 175, 1, 53, th->rule);
+    fill(ctx, 163, 175, 1, 53, th->rule);
   }
+  rule_h(ctx, 0, 228, 260);
   bend(ctx, &s_top_strip, bg, 111, false);
   bend(ctx, &s_bot_strip, bg, 115, true);
 }
@@ -477,24 +478,25 @@ BODIES = {
 
   date_strip(ctx, t, &s_top_strip, 3);
   sunset_strip(ctx, &s_bot_strip);
-  draw_clock(ctx, 260, 62, 6, 7);
+  rule_h(ctx, 0, 61, 260);
+  draw_clock(ctx, 260, 65, 6, 7);
   fill(ctx, 0, 146, 100, 80, sky_colour(true, 2));
   draw_weather_dots(ctx, 26, 148, 76 / ART_N, 2);
   rule_h(ctx, 0, 145, 260);
   rule_h(ctx, 0, 226, 260);
   text(ctx, 108, 153, "NOW", 2, th->fg);
-  text(ctx, 180, 149, "12", 3, temp_color(12));
+  text(ctx, 187, 149, "12", 3, temp_color(12));
   for (int i = 1; i < 3; i++) {
     int y = 146 + i * 27;
     rule_h(ctx, 100, y - 1, 160);
     char buf[12];
     snprintf(buf, sizeof(buf), "%d:00", (t->tm_hour + i) % 24);
     text(ctx, 106, y + 6, buf, 2, th->dim);
-    draw_icon(ctx, 168, y + 3, CODE[i + 1], 2, false);
+    draw_icon(ctx, 175, y + 3, CODE[i + 1], 2, false);
     number(buf, sizeof(buf), true, TEMP[i]);
-    text(ctx, 192, y + 6, buf, 2, temp_color(TEMP[i]));
+    text(ctx, 199, y + 6, buf, 2, temp_color(TEMP[i]));
   }
-  bend(ctx, &s_top_strip, bg, 111, false);
+  bend(ctx, &s_top_strip, bg, 114, false);
   bend(ctx, &s_bot_strip, bg, 116, true);
 }
 
@@ -506,13 +508,21 @@ BODIES = {
 
   date_strip(ctx, t, &s_top_strip, 2);
   sunset_strip(ctx, &s_bot_strip);
-  for (int i = 0; i <= 32; i++) {
-    rim_dot(ctx, -96 + i * 6, 122, 4, i <= 11 ? (s_light ? 0xFF5500 : th->sun) : 0xAAAAAA);
+  if (s_cfg.lines) {   // the line that protects the sun path
+    graphics_context_set_stroke_color(ctx, GColorFromHEX(th->rule));
+    graphics_draw_arc(ctx, GRect(17, 17, 227, 227), GOvalScaleModeFitCircle, DEG_TO_TRIGANGLE(-108), DEG_TO_TRIGANGLE(108));
   }
-  rim_dot(ctx, -96 + 11 * 6, 119, 15, s_light ? 0xFF5500 : th->sun);
+  for (int i = 0; i <= 32; i++) {   // down to the hours line on both sides
+    rim_dot(ctx, -104 + i * 13 / 2, 122, 4, i <= 11 ? (s_light ? 0xFF5500 : th->sun) : 0xAAAAAA);
+  }
+  rim_dot(ctx, -104 + 11 * 13 / 2, 119, 15, s_light ? 0xFF5500 : th->sun);
+  rule_h(ctx, 37, 66, 186);
   draw_clock(ctx, 260, 74, 6, 8);
   rule_h(ctx, 0, 165, 260);
   hours(ctx, t, 171, 3, 70, false);
+  rule_h(ctx, 0, 227, 260);
+  rule_v(ctx, 95, 166, 61);
+  rule_v(ctx, 165, 166, 61);
   bend(ctx, &s_top_strip, bg, 101, false);
   bend(ctx, &s_bot_strip, bg, 116, true);
 }
@@ -525,7 +535,8 @@ BODIES = {
 
   date_strip(ctx, t, &s_top_strip, 3);
   sunset_strip(ctx, &s_bot_strip);
-  draw_clock(ctx, 260, 62, 6, 7);
+  rule_h(ctx, 0, 60, 260);
+  draw_clock(ctx, 260, 64, 6, 7);
   rule_h(ctx, 0, 144, 260);
   for (int i = 0; i < 4; i++) {
     int mid = 130 + (2 * i - 3) * 22;
@@ -540,7 +551,7 @@ BODIES = {
     }
   }
   rule_h(ctx, 0, 224, 260);
-  bend(ctx, &s_top_strip, bg, 111, false);
+  bend(ctx, &s_top_strip, bg, 114, false);
   bend(ctx, &s_bot_strip, bg, 116, true);
 }
 
@@ -557,7 +568,10 @@ BODIES = {
   rule_h(ctx, 0, 78, 260);
   draw_clock(ctx, 260, 83, 6, 7);
   rule_h(ctx, 0, 164, 260);
-  hours(ctx, t, 166, 3, 54, true);
+  hours(ctx, t, 170, 3, 54, true);
+  rule_h(ctx, 0, 225, 260);
+  rule_v(ctx, 103, 165, 60);
+  rule_v(ctx, 157, 165, 60);
   bend(ctx, &s_top_strip, bg, 111, false);
   bend(ctx, &s_bot_strip, bg, 116, true);
 }
@@ -585,6 +599,10 @@ BODIES = {
     rim_dot(ctx, d, 124, 7, th->fg);
     rim_dot(ctx, d, 116, 7, th->fg);
   }
+  if (s_cfg.lines) {   // the line that protects the sun path
+    graphics_context_set_stroke_color(ctx, GColorFromHEX(th->rule));
+    graphics_draw_circle(ctx, GPoint(130, 130), 113);
+  }
   int deg = ((now_min - noon) / 4 + 720) % 360;
   rim_dot(ctx, deg, 119, 21, th->bg);
   rim_dot(ctx, deg, 119, 15, sun);
@@ -598,6 +616,11 @@ BODIES = {
         if (MOON[r] & (0x40 >> col)) fill(ctx, mx + col * 3, my + r * 3, 3, 3, sun);
   }
 
+  rule_h(ctx, 42, 59, 176);
+  rule_h(ctx, 18, 146, 224);
+  rule_h(ctx, 47, 206, 166);
+  rule_v(ctx, 96, 147, 59);
+  rule_v(ctx, 164, 147, 59);
   draw_clock(ctx, 260, 66, 6, 7);
   static const int T[3] = { 14, 15, 16 }, C[3] = { 2, 1, 61 };
   for (int i = 0; i < 3; i++) {
@@ -608,7 +631,7 @@ BODIES = {
     number(buf, sizeof(buf), true, T[i]);
     text(ctx, cx - text_width(buf, 2) / 2, 188, buf, 2, temp_color(T[i]));
   }
-  draw_next(ctx, 211, RISE, SET);
+  draw_next(ctx, 214, RISE, SET);
 
   bend(ctx, &s_top_strip, bg, 100, false);
 }

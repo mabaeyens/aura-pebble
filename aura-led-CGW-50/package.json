@@ -80,7 +80,9 @@
       "LAYOUT",
       "DATE_STYLE",
       "DIVIDERS",
-      "REQUEST"
+      "REQUEST",
+      "LIGHT_FROM",
+      "DARK_FROM"
     ],
     "resources": {
       "media": [

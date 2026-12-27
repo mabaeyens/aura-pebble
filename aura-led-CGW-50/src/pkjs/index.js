@@ -164,7 +164,7 @@ function clayStyle() {
           paint(canvas, img, key, colours(night), lines);
         });
       });
-      note.textContent = (theme === 0 ? 'Day and night' : 'Preview') +
+      note.textContent = (theme === 0 || theme === 3 ? 'Day and night' : 'Preview') +
         ' with sample data. Date lettering, bold digits and unlit segments are not shown.';
     }
 
@@ -209,6 +209,8 @@ function clayStyle() {
       show('NIGHT_BG', custom && theme !== 1);
       show('NIGHT_FG', custom && theme !== 1);
       show('ACCENT', !get('ACCENT_AUTO'));
+      show('LIGHT_FROM', theme === 3);
+      show('DARK_FROM', theme === 3);
       ['SEARCH', 'CITY', 'LAT', 'LON'].forEach(function (key) { show(key, !get('USE_GPS')); });
     }
     ['LAYOUT', 'THEME', 'PRESET', 'DATE_STYLE', 'ACCENT_AUTO', 'USE_GPS'].forEach(function (key) {

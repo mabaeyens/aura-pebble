@@ -37,6 +37,8 @@
 #define PKEY_BOLD_WX 30
 #define PKEY_WX_TIME 31     // when the last weather push arrived (time_t as int)
 #define PKEY_STACK_SUN 32
+#define PKEY_LIGHT_FROM 36
+#define PKEY_DARK_FROM  37
 #define PKEY_DIVIDERS 35  // separator lines, all layouts (34 was the Solar-only toggle, off by default)
 #define WX_STALE_S (6 * 3600)   // older than this, weather and forecast are hidden, not shown as current
 #define PKEY_COLOR_RGB 26   // set once DAY_*, NIGHT_* and ACCENT hold 0xRRGGBB instead of a palette index
@@ -66,10 +68,11 @@ static bool s_stack_sun = true;   // Stack: false hides the sun strip and centre
 static GColor s_body;
 #define G GEO[s_layout]
 
-typedef enum { THEME_AUTO, THEME_DAY, THEME_NIGHT } Theme;
+typedef enum { THEME_AUTO, THEME_DAY, THEME_NIGHT, THEME_TIMES } Theme;
 
 // Settings (defaults match src/pkjs/config.js)
 static int s_theme = THEME_AUTO;
+static int s_light_from = 6 * 60, s_dark_from = 23 * 60;   // THEME_TIMES
 static int s_preset = 0;   // 0 = custom colours below, else a PRESETS row
 // Custom colours are 0xRRGGBB from the settings page's 64-colour picker.
 static bool s_fahr;
@@ -178,9 +181,29 @@ static GColor temp_color(int t) {
 
 static bool sun_is_down(int now_min) { return now_min < s_sunrise || now_min >= s_sunset; }
 
+static bool sky_is_dark(void) {
+  time_t now = time(NULL);
+  struct tm *t = localtime(&now);
+  return sun_is_down(t->tm_hour * 60 + t->tm_min);
+}
+
+// "HH:MM" from the settings page, as minutes after midnight
+static int parse_clock(const char *s, int fallback) {
+  const char *colon = strchr(s, ':');
+  if (!colon) return fallback;
+  int m = atoi(s) * 60 + atoi(colon + 1);
+  return m >= 0 && m < 1440 ? m : fallback;
+}
+
+// the light window may run past midnight
+static bool between(int now, int from, int to) {
+  return from <= to ? now >= from && now < to : now >= from || now < to;
+}
+
 static void apply_theme(struct tm *t) {
   int now_min = t->tm_hour * 60 + t->tm_min;
-  s_night = s_theme == THEME_NIGHT || (s_theme == THEME_AUTO && sun_is_down(now_min));
+  s_night = s_theme == THEME_NIGHT || (s_theme == THEME_AUTO && sun_is_down(now_min)) ||
+            (s_theme == THEME_TIMES && !between(now_min, s_light_from, s_dark_from));
   int pid = s_preset;
   const Preset *pr = pid > 0 && pid < (int)(sizeof PRESETS / sizeof PRESETS[0]) ? &PRESETS[pid] : NULL;
   if (pr) {
@@ -477,7 +500,7 @@ static const char *wx_glyph(int code, bool night) {
 // The glyphs sit at very different heights in the font, so each is placed by the middle of its own
 // outline (font units, 2048 per em) to centre the ink on row `cy`.
 static void draw_wx(GContext *ctx, GFont f, int size, int x, int w, int cy, GTextAlignment al) {
-  const char *g = wx_glyph(s_wx_code, s_night);
+  const char *g = wx_glyph(s_wx_code, sky_is_dark());
   static const struct { uint8_t low; int16_t mid; } MID[] = {   // low byte of the glyph's UTF-8 form
     { 0x8D, 770 }, { 0xAE, 786 }, { 0x82, 1116 }, { 0x86, 880 }, { 0x93, 776 }, { 0x94, 604 }, { 0x99, 467 }, { 0x9B, 471 }, { 0x9E, 448 },
   };
@@ -955,6 +978,14 @@ static void inbox_received_handler(DictionaryIterator *iter, void *context) {
 #define GET_BOOL(key, var, pkey) if ((tp = dict_find(iter, MESSAGE_KEY_##key))) { var = tuple_int(tp) != 0; persist_write_bool(pkey, var); }
   GET_INT(THEME, s_theme, PKEY_THEME)
   GET_INT(PRESET, s_preset, PKEY_PRESET)
+  if ((tp = dict_find(iter, MESSAGE_KEY_LIGHT_FROM)) && tp->type == TUPLE_CSTRING) {
+    s_light_from = parse_clock(tp->value->cstring, s_light_from);
+    persist_write_int(PKEY_LIGHT_FROM, s_light_from);
+  }
+  if ((tp = dict_find(iter, MESSAGE_KEY_DARK_FROM)) && tp->type == TUPLE_CSTRING) {
+    s_dark_from = parse_clock(tp->value->cstring, s_dark_from);
+    persist_write_int(PKEY_DARK_FROM, s_dark_from);
+  }
   GET_INT(DAY_BG, s_day_bg, PKEY_DAY_BG)
   GET_INT(DAY_FG, s_day_fg, PKEY_DAY_FG)
   GET_INT(NIGHT_BG, s_night_bg, PKEY_NIGHT_BG)
@@ -1000,6 +1031,8 @@ static void load_settings(void) {
 #define LOAD_BOOL(var, pkey) if (persist_exists(pkey)) var = persist_read_bool(pkey);
   LOAD_INT(s_theme, PKEY_THEME)
   LOAD_INT(s_preset, PKEY_PRESET)
+  LOAD_INT(s_light_from, PKEY_LIGHT_FROM)
+  LOAD_INT(s_dark_from, PKEY_DARK_FROM)
   if (persist_exists(PKEY_COLOR_RGB)) {
     LOAD_INT(s_day_bg, PKEY_DAY_BG)
     LOAD_INT(s_day_fg, PKEY_DAY_FG)
@@ -1081,7 +1114,7 @@ static void init(void) {
   battery_state_service_subscribe(batt_handler);
   app_message_register_inbox_received(inbox_received_handler);
   app_message_register_outbox_failed(outbox_failed_handler);
-  app_message_open(512, 64);   // Clay sends the whole settings dict (incl. search text, city, coordinates); keep headroom
+  app_message_open(640, 64);   // Clay sends the whole settings dict (incl. search text, city, coordinates); keep headroom
   app_timer_register(3000, first_request, NULL);   // once the phone's JS has had time to start
 }
 

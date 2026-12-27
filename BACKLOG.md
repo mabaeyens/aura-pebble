@@ -2,6 +2,7 @@
 
 ## Done
 
+- [2026-12-27] Round 2 mockups reworked (Essential A, B, C; all LCD layouts with a 24 hour crown; Pixel), and a day and night "set times" setting added to LCD and Pixel. Nothing released.
 - 2026-12-27 Researched the Round 2 screen and drafted Essential, LCD Quiet and Pixel Board on it; notes, patch script and render in `docs/round2/`.
 - 2026-12-27 Published Aura Essential 1.8.2: bigger clock (digits 48 px, was 42, bundled LECO 1976) and new store screenshots. Real-watch check still to do. Store banner redrawn from the new screenshots and committed with its script; not uploaded to the listing.
 - 2026-12-27 Rescored the design rules blind on the current screenshots: Pixel 78, Essential 76, LCD 74. Drafted an article about building Pixel with AI; not published.
@@ -81,6 +82,8 @@
 
 ## Pending
 
+- Decide whether to publish for Round 2 owners: it needs the real gabbro build first (layouts in the faces, round settings previews, `@rebble/clay`, round screenshots).
+- LCD and Pixel set times: check the settings page and a real watch, then release.
 - **Next, and the only focus: the Round 2 design** (`docs/round2/README.md`). Circular layouts for Essential, LCD and Pixel, `@rebble/clay` with the settings pages tried, then Sky and Cityscape.
 - Essential 1.8.2: check the bigger clock on the real Time 2.
 - Article about building with AI: needs one spine and fewer images, then a Spanish version. Draft in `linkedin-content/posts/pebble-design-rules/`, page uncommitted in `mira-web`. The argument about trusting AI answers on company data is a separate post.

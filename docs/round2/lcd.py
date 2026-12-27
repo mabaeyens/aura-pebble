@@ -125,17 +125,18 @@ static void clock_at(GContext *ctx, struct tm *tm, int y, int w, int h) {
 }
 
 // icon, temperature and high over low, about 130 px wide from x
+static int s_wx_gap = 46;
 static void weather_at(GContext *ctx, int x, int y, bool range) {
   graphics_context_set_text_color(ctx, icon_color());
   s_wx_code = 2;
   draw_wx(ctx, s_f_wx, 26, x, 40, y + 15, GTextAlignmentLeft);
   set_aa(s_fg);
   s_bold7 = s_bold_wx;
-  lcd_str(ctx, "12", x + 46, y, 14, 30, 4);
+  lcd_str(ctx, "12", x + s_wx_gap, y, 14, 30, 4);
   s_bold7 = 0;
   graphics_context_set_stroke_color(ctx, s_fg);
   graphics_context_set_stroke_width(ctx, 2);
-  graphics_draw_circle(ctx, GPoint(x + 46 + lcd_width("12", 14, 30, 4) + 5, y + 4), 3);
+  graphics_draw_circle(ctx, GPoint(x + s_wx_gap + lcd_width("12", 14, 30, 4) + 5, y + 4), 3);
   graphics_context_set_stroke_width(ctx, 1);
   if (!range) return;
   GFont f = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
@@ -245,17 +246,18 @@ static __attribute__((unused)) void clock_at(GContext *ctx, struct tm *tm, int y
 }
 
 // icon, temperature and high over low, about 130 px wide from x
+static int s_wx_gap = 46;
 static __attribute__((unused)) void weather_at(GContext *ctx, int x, int y, bool range) {
   graphics_context_set_text_color(ctx, icon_color());
   s_wx_code = 2;
   draw_wx(ctx, s_f_wx, 26, x, 40, y + 15, GTextAlignmentLeft);
   set_aa(s_fg);
   s_bold7 = s_bold_wx;
-  lcd_str(ctx, "12", x + 46, y, 14, 30, 4);
+  lcd_str(ctx, "12", x + s_wx_gap, y, 14, 30, 4);
   s_bold7 = 0;
   graphics_context_set_stroke_color(ctx, s_fg);
   graphics_context_set_stroke_width(ctx, 2);
-  graphics_draw_circle(ctx, GPoint(x + 46 + lcd_width("12", 14, 30, 4) + 5, y + 4), 3);
+  graphics_draw_circle(ctx, GPoint(x + s_wx_gap + lcd_width("12", 14, 30, 4) + 5, y + 4), 3);
   graphics_context_set_stroke_width(ctx, 1);
   if (!range) return;
   GFont f = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
@@ -412,17 +414,18 @@ static __attribute__((unused)) void clock_at(GContext *ctx, struct tm *tm, int y
 }
 
 // icon, temperature and high over low, about 130 px wide from x
+static int s_wx_gap = 46;
 static __attribute__((unused)) void weather_at(GContext *ctx, int x, int y, bool range) {
   graphics_context_set_text_color(ctx, icon_color());
   s_wx_code = 2;
   draw_wx(ctx, s_f_wx, 26, x, 40, y + 15, GTextAlignmentLeft);
   set_aa(s_fg);
   s_bold7 = s_bold_wx;
-  lcd_str(ctx, "12", x + 46, y, 14, 30, 4);
+  lcd_str(ctx, "12", x + s_wx_gap, y, 14, 30, 4);
   s_bold7 = 0;
   graphics_context_set_stroke_color(ctx, s_fg);
   graphics_context_set_stroke_width(ctx, 2);
-  graphics_draw_circle(ctx, GPoint(x + 46 + lcd_width("12", 14, 30, 4) + 5, y + 4), 3);
+  graphics_draw_circle(ctx, GPoint(x + s_wx_gap + lcd_width("12", 14, 30, 4) + 5, y + 4), 3);
   graphics_context_set_stroke_width(ctx, 1);
   if (!range) return;
   GFont f = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
@@ -582,17 +585,18 @@ static __attribute__((unused)) void clock_at(GContext *ctx, struct tm *tm, int y
 }
 
 // icon, temperature and high over low, about 130 px wide from x
+static int s_wx_gap = 46;
 static __attribute__((unused)) void weather_at(GContext *ctx, int x, int y, bool range) {
   graphics_context_set_text_color(ctx, icon_color());
   s_wx_code = 2;
   draw_wx(ctx, s_f_wx, 26, x, 40, y + 15, GTextAlignmentLeft);
   set_aa(s_fg);
   s_bold7 = s_bold_wx;
-  lcd_str(ctx, "12", x + 46, y, 14, 30, 4);
+  lcd_str(ctx, "12", x + s_wx_gap, y, 14, 30, 4);
   s_bold7 = 0;
   graphics_context_set_stroke_color(ctx, s_fg);
   graphics_context_set_stroke_width(ctx, 2);
-  graphics_draw_circle(ctx, GPoint(x + 46 + lcd_width("12", 14, 30, 4) + 5, y + 4), 3);
+  graphics_draw_circle(ctx, GPoint(x + s_wx_gap + lcd_width("12", 14, 30, 4) + 5, y + 4), 3);
   graphics_context_set_stroke_width(ctx, 1);
   if (!range) return;
   GFont f = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
@@ -694,13 +698,34 @@ BODIES = {
 
   for (int m = 0; m < 1440; m += 20) {
     bool day = m >= s_sunrise && m < s_sunset;
-    ray(ctx, (m / 4 + 180) % 360, day ? 115 : 121, 127, 3, day ? s_fg : soft);
+    ray(ctx, (m / 4 + 180) % 360, 121, 127, 3, day ? s_fg : soft);
   }
   GPoint sun = polar((now_min / 4 + 180) % 360, 118);
   graphics_context_set_fill_color(ctx, s_accent);
   graphics_fill_circle(ctx, sun, 7);
   clock_at(ctx, tm, 82, 41, 90);
-  weather_at(ctx, 62, 182, true);
+  graphics_context_set_text_color(ctx, icon_color());
+  s_wx_code = 2;
+  draw_wx(ctx, s_f_wx, 26, 66, 40, 195, GTextAlignmentLeft);
+  set_aa(s_fg);
+  s_bold7 = s_bold_wx;
+  lcd_str(ctx, "12", 112, 180, 14, 30, 4);
+  s_bold7 = 0;
+  graphics_context_set_stroke_color(ctx, s_fg);
+  graphics_context_set_stroke_width(ctx, 2);
+  graphics_draw_circle(ctx, GPoint(112 + lcd_width("12", 14, 30, 4) + 5, 184), 3);
+  graphics_context_set_stroke_width(ctx, 1);
+  graphics_context_set_stroke_color(ctx, s_accent);
+  tri(ctx, 177, 188, true);
+  tri(ctx, 177, 202, false);
+  graphics_context_set_text_color(ctx, s_fg);
+  draw_text(ctx, "16", fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD), GRect(185, 177, 30, 20), GTextAlignmentLeft);
+  draw_text(ctx, "7", fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD), GRect(185, 191, 30, 20), GTextAlignmentLeft);
+  vrule(ctx, 112, 176, 214);
+  vrule(ctx, 166, 176, 214);
+  rule(ctx, 32, 228, 76);
+  rule(ctx, 29, 231, 176);
+  rule(ctx, 57, 203, 214);
   bend(ctx, &s_top_strip, s_bg.argb, 97, false);
   bend(ctx, &s_bot_strip, s_bg.argb, 102, true);
 }
@@ -732,6 +757,15 @@ BODIES = {
     graphics_fill_rect(ctx, GRect(0, BY, 260, 26), 0, GCornerNone);
   }
 
+  char line[48];
+  snprintf(line, sizeof(line), "%dH 14\u00b0  %dH 16\u00b0  %dH 13\u00b0",
+           (tm->tm_hour + 3) % 24, (tm->tm_hour + 6) % 24, (tm->tm_hour + 9) % 24);
+  graphics_context_set_text_color(ctx, s_fg);
+  draw_text(ctx, line, fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD), GRect(0, BY - 1, 260, 18), GTextAlignmentCenter);
+  lift(ctx, &s_bot_strip, 18);
+  graphics_context_set_fill_color(ctx, s_bg);
+  graphics_fill_rect(ctx, GRect(0, BY - 3, 260, 26), 0, GCornerNone);
+
   sun_arc(ctx, 130, 93, 64, 49, 24, 4, sun_pct(now_min), sun_is_down(now_min));
   snprintf(buf, sizeof(buf), "%d:%02d", mins / 60, mins % 60);
   set_aa(s_fg);
@@ -739,16 +773,10 @@ BODIES = {
   clock_at(ctx, tm, 101, 42, 76);
   rule(ctx, 0, 260, 94);
   rule(ctx, 0, 260, 184);
-  vrule(ctx, 130, 184, 260);
-  weather_at(ctx, 45, 193, false);
-  GFont f = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
-  graphics_context_set_text_color(ctx, s_fg);
-  draw_text(ctx, "7 / 16", f, GRect(46, 222, 80, 20), GTextAlignmentCenter);
-  for (int i = 0; i < 12; i++) {
-    int n = 1 + (RT[i] - 7) * 6 / 9;
-    graphics_context_set_fill_color(ctx, RP[i] >= 50 ? s_fg : i == 0 ? s_accent : mix(s_accent, s_bg, 62));
-    for (int k = 0; k < n; k++) graphics_fill_rect(ctx, GRect(138 + i * 6, 232 - k * 5, 4, 3), 0, GCornerNone);
-  }
+  s_wx_gap = 46;
+  weather_at(ctx, 62, 187, true);
+  rule(ctx, 40, 220, 221);
+  bend(ctx, &s_bot_strip, s_bg.argb, 117, true);
   bend(ctx, &s_top_strip, s_bg.argb, 112, false);
 }
 
@@ -804,7 +832,33 @@ BODIES = {
 
   snprintf(buf, sizeof(buf), "SUNSET %d:%02d", mins / 60, mins % 60);
   word_strip(ctx, buf, &s_bot_strip);
-  sun_arc(ctx, 130, 130, 120, 120, 44, 4, sun_pct(now_min), sun_is_down(now_min));
+  graphics_context_set_stroke_color(ctx, s_fg);   // the line that keeps the sun path apart
+  graphics_draw_arc(ctx, GRect(15, 15, 231, 231), GOvalScaleModeFitCircle, DEG_TO_TRIGANGLE(-149), DEG_TO_TRIGANGLE(149));
+  {   // the sun path follows the line all the way down to the sunset line
+    int pct = sun_pct(now_min);
+    for (int i = 0; i <= 72; i++) {
+      GPoint d = polar((360 - 145 + i * 290 / 72) % 360, 120);
+      graphics_context_set_fill_color(ctx, i * 100 <= pct * 72 ? s_fg : mix(s_fg, s_bg, 52));
+      graphics_fill_rect(ctx, GRect(d.x - 1, d.y - 1, 2, 2), 0, GCornerNone);
+    }
+    GPoint at = polar((360 - 145 + pct * 290 / 100) % 360, 120);
+    graphics_context_set_fill_color(ctx, s_bg);
+    graphics_fill_circle(ctx, at, 10);
+    graphics_context_set_fill_color(ctx, icon_color());
+    graphics_fill_circle(ctx, at, 4);
+    if (sun_is_down(now_min)) {
+      graphics_context_set_fill_color(ctx, s_bg);
+      graphics_fill_circle(ctx, GPoint(at.x + 2, at.y - 1), 4);
+    } else {
+      graphics_context_set_stroke_color(ctx, icon_color());
+      static const int8_t R[8][2] = { {1,0}, {-1,0}, {0,1}, {0,-1}, {1,1}, {-1,1}, {1,-1}, {-1,-1} };
+      for (int i = 0; i < 8; i++) {
+        int from = i < 4 ? 6 : 4, to = i < 4 ? 9 : 6;
+        graphics_draw_line(ctx, GPoint(at.x + R[i][0] * from, at.y + R[i][1] * from),
+                           GPoint(at.x + R[i][0] * to, at.y + R[i][1] * to));
+      }
+    }
+  }
   char hh[4], mm[4];
   snprintf(hh, sizeof(hh), "%02d", tm->tm_hour);
   snprintf(mm, sizeof(mm), "%02d", tm->tm_min);
@@ -813,22 +867,25 @@ BODIES = {
   lcd_str(ctx, hh, ink_x(hh, 48, 88, 6), 33, 48, 88, 6);
   lcd_str(ctx, mm, ink_x(mm, 48, 88, 6), 136, 48, 88, 6);
   s_bold7 = 0;
-  rule(ctx, 76, 184, 128);
+  rule(ctx, 72, 188, 128);
+  vrule(ctx, 72, 31, 229);
+  vrule(ctx, 188, 31, 229);
+  rule(ctx, 71, 190, 229);
   graphics_context_set_text_color(ctx, icon_color());
   s_wx_code = 2;
-  draw_wx(ctx, s_f_wx, 26, 22, 44, 92, GTextAlignmentCenter);
-  seg(ctx, "12", 26, 118, 12, 26, 4);
-  degree(ctx, 26 + lcd_width("12", 12, 26, 4) + 5, 122, 3);
+  draw_wx(ctx, s_f_wx, 26, 23, 44, 92, GTextAlignmentCenter);
+  seg(ctx, "12", 37 - lcd_width("12", 12, 26, 4) / 2, 118, 12, 26, 4);
+  degree(ctx, 37 - lcd_width("12", 12, 26, 4) / 2 + lcd_width("12", 12, 26, 4) + 5, 122, 3);
   GFont f = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
   graphics_context_set_text_color(ctx, s_fg);
-  draw_text(ctx, "7 / 16", f, GRect(14, 147, 60, 20), GTextAlignmentCenter);
+  draw_text(ctx, "7 / 16", f, GRect(15, 147, 60, 20), GTextAlignmentCenter);
   char day[4], mo[4], dd[4];
   for (int i = 0; i < 3; i++) { day[i] = DAYS[tm->tm_wday][i] & ~0x20; mo[i] = MONTHS[tm->tm_mon][i] & ~0x20; }
   day[3] = mo[3] = 0;
   snprintf(dd, sizeof(dd), "%d", tm->tm_mday);
-  lcd14_centered(ctx, day, 219, 88, 21, 2, s_accent);
-  lcd14_centered(ctx, dd, 219, 117, 21, 2, s_fg);
-  lcd14_centered(ctx, mo, 219, 146, 21, 2, s_fg);
+  lcd14_centered(ctx, day, 213, 88, 21, 2, s_accent);
+  lcd14_centered(ctx, dd, 213, 117, 21, 2, s_fg);
+  lcd14_centered(ctx, mo, 213, 146, 21, 2, s_fg);
   bend(ctx, &s_bot_strip, s_bg.argb, 116, true);
 }
 
@@ -845,11 +902,17 @@ BODIES = {
   (void)small; (void)soft; (void)mins; (void)buf;
 
   date_strip(ctx, tm, &s_top_strip);
+  graphics_context_set_text_color(ctx, s_fg);
+  draw_text(ctx, "9H 14M LIGHT", fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD), GRect(0, BY - 1, 260, 18),
+            GTextAlignmentCenter);
+  lift(ctx, &s_bot_strip, 18);
+  graphics_context_set_fill_color(ctx, s_bg);
+  graphics_fill_rect(ctx, GRect(0, BY - 3, 260, 26), 0, GCornerNone);
   int pct = sun_pct(now_min);
   sun_arc(ctx, 130, 82, 78, 44, 36, 5, pct, sun_is_down(now_min));
   snprintf(buf, sizeof(buf), "%d%%", pct);
   graphics_context_set_text_color(ctx, soft);
-  draw_text(ctx, buf, fonts_get_system_font(FONT_KEY_GOTHIC_18), GRect(0, 56, 260, 20), GTextAlignmentCenter);
+  draw_text(ctx, buf, fonts_get_system_font(FONT_KEY_GOTHIC_24), GRect(0, 52, 260, 28), GTextAlignmentCenter);
   rule(ctx, 0, 260, 82);
   clock_at(ctx, tm, 89, 40, 64);
   rule(ctx, 0, 260, 159);
@@ -861,17 +924,22 @@ BODIES = {
   graphics_context_set_text_color(ctx, s_fg);
   draw_text(ctx, "17:52", g, GRect(168, 159, 64, 28), GTextAlignmentLeft);
   rule(ctx, 0, 260, 188);
+  vrule(ctx, 130, 159, 188);
+  vrule(ctx, 101, 188, 234);
+  vrule(ctx, 168, 188, 234);
+  rule(ctx, 52, 208, 234);
   graphics_context_set_text_color(ctx, icon_color());
   s_wx_code = 2;
-  draw_wx(ctx, s_f_wx36, 36, 30, 84, 213, GTextAlignmentCenter);
-  seg(ctx, "12", 112, 196, 19, 38, 4);
-  degree(ctx, 112 + lcd_width("12", 19, 38, 4) + 6, 200, 3);
+  draw_wx(ctx, s_f_wx36, 36, 30, 84, 210, GTextAlignmentCenter);
+  seg(ctx, "12", 134 - (23 + lcd_width("12", 19, 38, 4)) / 2, 193, 19, 38, 4);
+  degree(ctx, 134 - (23 + lcd_width("12", 19, 38, 4)) / 2 + lcd_width("12", 19, 38, 4) + 6, 197, 3);
   GFont f = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
   graphics_context_set_text_color(ctx, s_fg);
-  draw_text(ctx, "H 16", f, GRect(175, 194, 50, 20), GTextAlignmentLeft);
-  draw_text(ctx, "L 7", f, GRect(175, 213, 50, 20), GTextAlignmentLeft);
+  draw_text(ctx, "H 16", f, GRect(175, 191, 50, 20), GTextAlignmentLeft);
+  draw_text(ctx, "L 7", f, GRect(175, 210, 50, 20), GTextAlignmentLeft);
   solar_bluetooth(ctx, 34, 55);
   solar_battery(ctx, 206, 57);
+  bend(ctx, &s_bot_strip, s_bg.argb, 117, true);
   bend(ctx, &s_top_strip, s_bg.argb, 115, false);
 }
 
@@ -888,23 +956,34 @@ BODIES = {
 
   date_strip(ctx, tm, &s_top_strip);
 
-  // the crown: one tick every 20 minutes, long and bold while the sun is up
-  for (int m = 0; m < 1440; m += 20) {
-    int deg = ((m - noon) / 4 + 720) % 360;
-    bool lit = m >= RISE && m <= SET;
-    if (abs(deg - half) < 4 || abs(deg - (360 - half)) < 4) continue;   // the horizon mark takes its place
-    ray(ctx, deg, lit ? 121 : 125, 129, lit ? 3 : 1, lit ? s_fg : mix(s_fg, s_bg, 52));
+  // a 24 hour ring as on a GMT bezel: pale while the sun is up, dark at night
+#ifndef CR_DAY
+#define CR_DAY temp_color(16)
+#define CR_NIGHT temp_color(7)
+#define CR_SEP 0
+#endif
+  const GColor DAY_RING = CR_DAY, NIGHT_RING = CR_NIGHT;
+  const GRect ring = GRect(0, 0, 260, 260);
+  graphics_context_set_fill_color(ctx, NIGHT_RING);
+  graphics_fill_radial(ctx, ring, GOvalScaleModeFitCircle, 14, 0, TRIG_MAX_ANGLE);
+  graphics_context_set_fill_color(ctx, DAY_RING);
+  graphics_fill_radial(ctx, ring, GOvalScaleModeFitCircle, 14, DEG_TO_TRIGANGLE(360 - half), TRIG_MAX_ANGLE);
+  graphics_fill_radial(ctx, ring, GOvalScaleModeFitCircle, 14, 0, DEG_TO_TRIGANGLE(half));
+  graphics_context_set_stroke_color(ctx, s_fg);
+  graphics_context_set_stroke_width(ctx, 1);
+  graphics_draw_circle(ctx, GPoint(130, 130), 115);
+  if (CR_SEP) {
+    ray(ctx, half, 116, 130, 3, gcolor_legible_over(DAY_RING));
+    ray(ctx, 360 - half, 116, 130, 3, gcolor_legible_over(DAY_RING));
   }
-  ray(ctx, half, 120, 129, 4, s_accent);
-  ray(ctx, 360 - half, 120, 129, 4, s_accent);
-  GPoint at = polar(((now_min - noon) / 4 + 720) % 360, 119);
-  graphics_context_set_fill_color(ctx, s_bg);
-  graphics_fill_circle(ctx, at, 12);
-  graphics_context_set_fill_color(ctx, s_accent);
-  graphics_fill_circle(ctx, at, 8);
-  if (!day) {   // moon
-    graphics_context_set_fill_color(ctx, s_bg);
-    graphics_fill_circle(ctx, GPoint(at.x + 4, at.y - 3), 7);
+  GPoint at = polar(((now_min - noon) / 4 + 720) % 360, 123);
+  graphics_context_set_fill_color(ctx, GColorBlack);
+  graphics_fill_circle(ctx, at, 6);
+  graphics_context_set_fill_color(ctx, day ? GColorYellow : GColorWhite);
+  graphics_fill_circle(ctx, at, 5);
+  if (!day) {
+    graphics_context_set_fill_color(ctx, GColorBlack);
+    graphics_fill_circle(ctx, GPoint(at.x + 3, at.y - 2), 4);
   }
 
   solar_bluetooth(ctx, 108, 221);
@@ -913,8 +992,12 @@ BODIES = {
   int pct = day ? (now_min - RISE) * 100 / len : ((now_min - SET + 1440) % 1440) * 100 / (1440 - len);
   snprintf(buf, sizeof(buf), "%d%%", pct);
   graphics_context_set_text_color(ctx, soft);
-  draw_text(ctx, buf, fonts_get_system_font(FONT_KEY_GOTHIC_18), GRect(0, 42, 260, 20), GTextAlignmentCenter);
+  draw_text(ctx, buf, fonts_get_system_font(FONT_KEY_GOTHIC_24), GRect(0, 39, 260, 28), GTextAlignmentCenter);
 
+  rule(ctx, 32, 228, 68);
+  rule(ctx, 15, 245, 139);
+  rule(ctx, 22, 238, 173);
+  rule(ctx, 55, 205, 218);
   clock_at(ctx, tm, 76, 36, 60);
 
   GFont g = fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD);
@@ -930,8 +1013,8 @@ BODIES = {
   graphics_context_set_text_color(ctx, icon_color());
   s_wx_code = 2;
   draw_wx(ctx, s_f_wx36, 36, 44, 84, 196, GTextAlignmentCenter);
-  seg(ctx, "12", 114, 178, 18, 36, 4);
-  degree(ctx, 114 + lcd_width("12", 18, 36, 4) + 6, 182, 3);
+  seg(ctx, "12", 140 - (22 + lcd_width("12", 18, 36, 4)) / 2, 178, 18, 36, 4);
+  degree(ctx, 140 - (22 + lcd_width("12", 18, 36, 4)) / 2 + lcd_width("12", 18, 36, 4) + 6, 182, 3);
   GFont f = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
   graphics_context_set_text_color(ctx, s_fg);
   draw_text(ctx, "H 16", f, GRect(173, 176, 50, 20), GTextAlignmentLeft);
@@ -951,98 +1034,165 @@ VARIANTS = {'quiet-a': ('helpers-1',
                '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n',
                '  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
                '  s_ghosts = false; s_layout = 0; paint_round(ctx, tm, now_min); return;\n'
-               '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n')]),
+               '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n'),
+              ('s_night_fg = 0xFFAA00;', 's_night_fg = 0xFFFFFF;'),
+              ('else s_accent = s_night ? GColorOrange : sky_accent(t->tm_hour);',
+               'else s_accent = s_night ? GColorFromHEX(0x00FFAA) : sky_accent(t->tm_hour);   // Aura at 12 '
+               'degrees')]),
  'quiet-a-dark': ('helpers-1',
                   'quiet-a',
-                  [('  s_night = s_theme == THEME_NIGHT || (s_theme == THEME_AUTO && sun_is_down(now_min));\n',
+                  [('  s_night = s_theme == THEME_NIGHT || (s_theme == THEME_AUTO && sun_is_down(now_min)) ||\n'
+                    '            (s_theme == THEME_TIMES && !between(now_min, s_light_from, s_dark_from));\n',
                     '  (void)now_min; s_night = true;\n'),
                    ('  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
                     '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n',
                     '  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
                     '  s_ghosts = false; s_layout = 0; paint_round(ctx, tm, now_min); return;\n'
-                    '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n')]),
+                    '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n'),
+                   ('s_night_fg = 0xFFAA00;', 's_night_fg = 0xFFFFFF;'),
+                   ('else s_accent = s_night ? GColorOrange : sky_accent(t->tm_hour);',
+                    'else s_accent = s_night ? GColorFromHEX(0x00FFAA) : sky_accent(t->tm_hour);   // Aura at 12 '
+                    'degrees')]),
  'quiet-b': ('helpers-1',
              'quiet-b',
              [('  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
                '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n',
                '  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
                '  s_ghosts = false; s_layout = 0; paint_round(ctx, tm, now_min); return;\n'
-               '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n')]),
+               '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n'),
+              ('s_night_fg = 0xFFAA00;', 's_night_fg = 0xFFFFFF;'),
+              ('else s_accent = s_night ? GColorOrange : sky_accent(t->tm_hour);',
+               'else s_accent = s_night ? GColorFromHEX(0x00FFAA) : sky_accent(t->tm_hour);   // Aura at 12 '
+               'degrees')]),
  'quiet-b-dark': ('helpers-1',
                   'quiet-b',
-                  [('  s_night = s_theme == THEME_NIGHT || (s_theme == THEME_AUTO && sun_is_down(now_min));\n',
+                  [('  s_night = s_theme == THEME_NIGHT || (s_theme == THEME_AUTO && sun_is_down(now_min)) ||\n'
+                    '            (s_theme == THEME_TIMES && !between(now_min, s_light_from, s_dark_from));\n',
                     '  (void)now_min; s_night = true;\n'),
                    ('  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
                     '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n',
                     '  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
                     '  s_ghosts = false; s_layout = 0; paint_round(ctx, tm, now_min); return;\n'
-                    '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n')]),
+                    '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n'),
+                   ('s_night_fg = 0xFFAA00;', 's_night_fg = 0xFFFFFF;'),
+                   ('else s_accent = s_night ? GColorOrange : sky_accent(t->tm_hour);',
+                    'else s_accent = s_night ? GColorFromHEX(0x00FFAA) : sky_accent(t->tm_hour);   // Aura at 12 '
+                    'degrees')]),
  'timeline': ('helpers-2',
               'timeline',
               [('  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
                 '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n',
                 '  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
                 '  s_ghosts = false; s_layout = 0; paint_round(ctx, tm, now_min); return;\n'
-                '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n')]),
+                '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n'),
+               ('s_night_fg = 0xFFAA00;', 's_night_fg = 0xFFFFFF;'),
+               ('else s_accent = s_night ? GColorOrange : sky_accent(t->tm_hour);',
+                'else s_accent = s_night ? GColorFromHEX(0x00FFAA) : sky_accent(t->tm_hour);   // Aura at 12 '
+                'degrees')]),
  'timeline-dark': ('helpers-2',
                    'timeline',
-                   [('  s_night = s_theme == THEME_NIGHT || (s_theme == THEME_AUTO && sun_is_down(now_min));\n',
+                   [('  s_night = s_theme == THEME_NIGHT || (s_theme == THEME_AUTO && sun_is_down(now_min)) ||\n'
+                     '            (s_theme == THEME_TIMES && !between(now_min, s_light_from, s_dark_from));\n',
                      '  (void)now_min; s_night = true;\n'),
                     ('  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
                      '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n',
                      '  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
                      '  s_ghosts = false; s_layout = 0; paint_round(ctx, tm, now_min); return;\n'
-                     '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n')]),
+                     '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n'),
+                    ('s_night_fg = 0xFFAA00;', 's_night_fg = 0xFFFFFF;'),
+                    ('else s_accent = s_night ? GColorOrange : sky_accent(t->tm_hour);',
+                     'else s_accent = s_night ? GColorFromHEX(0x00FFAA) : sky_accent(t->tm_hour);   // Aura at 12 '
+                     'degrees')]),
  'stack': ('helpers-2',
            'stack',
            [('  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
              '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n',
              '  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
              '  s_ghosts = false; s_layout = 0; paint_round(ctx, tm, now_min); return;\n'
-             '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n')]),
+             '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n'),
+            ('s_night_fg = 0xFFAA00;', 's_night_fg = 0xFFFFFF;'),
+            ('else s_accent = s_night ? GColorOrange : sky_accent(t->tm_hour);',
+             'else s_accent = s_night ? GColorFromHEX(0x00FFAA) : sky_accent(t->tm_hour);   // Aura at 12 degrees')]),
  'stack-dark': ('helpers-2',
                 'stack',
-                [('  s_night = s_theme == THEME_NIGHT || (s_theme == THEME_AUTO && sun_is_down(now_min));\n',
+                [('  s_night = s_theme == THEME_NIGHT || (s_theme == THEME_AUTO && sun_is_down(now_min)) ||\n'
+                  '            (s_theme == THEME_TIMES && !between(now_min, s_light_from, s_dark_from));\n',
                   '  (void)now_min; s_night = true;\n'),
                  ('  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
                   '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n',
                   '  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
                   '  s_ghosts = false; s_layout = 0; paint_round(ctx, tm, now_min); return;\n'
-                  '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n')]),
+                  '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n'),
+                 ('s_night_fg = 0xFFAA00;', 's_night_fg = 0xFFFFFF;'),
+                 ('else s_accent = s_night ? GColorOrange : sky_accent(t->tm_hour);',
+                  'else s_accent = s_night ? GColorFromHEX(0x00FFAA) : sky_accent(t->tm_hour);   // Aura at 12 '
+                  'degrees')]),
  'solar': ('helpers-2',
            'solar',
            [('  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
              '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n',
              '  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
              '  s_ghosts = false; s_layout = 0; paint_round(ctx, tm, now_min); return;\n'
-             '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n')]),
+             '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n'),
+            ('s_night_fg = 0xFFAA00;', 's_night_fg = 0xFFFFFF;'),
+            ('else s_accent = s_night ? GColorOrange : sky_accent(t->tm_hour);',
+             'else s_accent = s_night ? GColorFromHEX(0x00FFAA) : sky_accent(t->tm_hour);   // Aura at 12 degrees')]),
  'solar-dark': ('helpers-2',
                 'solar',
-                [('  s_night = s_theme == THEME_NIGHT || (s_theme == THEME_AUTO && sun_is_down(now_min));\n',
+                [('  s_night = s_theme == THEME_NIGHT || (s_theme == THEME_AUTO && sun_is_down(now_min)) ||\n'
+                  '            (s_theme == THEME_TIMES && !between(now_min, s_light_from, s_dark_from));\n',
                   '  (void)now_min; s_night = true;\n'),
                  ('  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
                   '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n',
                   '  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
                   '  s_ghosts = false; s_layout = 0; paint_round(ctx, tm, now_min); return;\n'
-                  '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n')]),
+                  '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n'),
+                 ('s_night_fg = 0xFFAA00;', 's_night_fg = 0xFFFFFF;'),
+                 ('else s_accent = s_night ? GColorOrange : sky_accent(t->tm_hour);',
+                  'else s_accent = s_night ? GColorFromHEX(0x00FFAA) : sky_accent(t->tm_hour);   // Aura at 12 '
+                  'degrees')]),
  'crown-winter': ('helpers-3',
                   'crown-winter',
-                  [('  s_night = s_theme == THEME_NIGHT || (s_theme == THEME_AUTO && sun_is_down(now_min));\n',
+                  [('  s_night = s_theme == THEME_NIGHT || (s_theme == THEME_AUTO && sun_is_down(now_min)) ||\n'
+                    '            (s_theme == THEME_TIMES && !between(now_min, s_light_from, s_dark_from));\n',
                     '  s_night = now_min < 518 || now_min >= 1072;\n'),
                    ('  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
                     '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n',
                     '  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
                     '  s_ghosts = false; s_layout = 0; paint_round(ctx, tm, now_min); return;\n'
-                    '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n')]),
+                    '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n'),
+                   ('s_night_fg = 0xFFAA00;', 's_night_fg = 0xFFFFFF;'),
+                   ('else s_accent = s_night ? GColorOrange : sky_accent(t->tm_hour);',
+                    'else s_accent = s_night ? GColorFromHEX(0x00FFAA) : sky_accent(t->tm_hour);   // Aura at 12 '
+                    'degrees')]),
  'crown-summer': ('helpers-4',
                   'crown-winter',
-                  [('  s_night = s_theme == THEME_NIGHT || (s_theme == THEME_AUTO && sun_is_down(now_min));\n',
+                  [('  s_night = s_theme == THEME_NIGHT || (s_theme == THEME_AUTO && sun_is_down(now_min)) ||\n'
+                    '            (s_theme == THEME_TIMES && !between(now_min, s_light_from, s_dark_from));\n',
                     '  s_night = now_min < 405 || now_min >= 1308;\n'),
                    ('  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
                     '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n',
                     '  s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;\n'
                     '  s_ghosts = false; s_layout = 0; paint_round(ctx, tm, now_min); return;\n'
-                    '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n')])}
+                    '  if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }\n'),
+                   ('s_night_fg = 0xFFAA00;', 's_night_fg = 0xFFFFFF;'),
+                   ('else s_accent = s_night ? GColorOrange : sky_accent(t->tm_hour);',
+                    'else s_accent = s_night ? GColorFromHEX(0x00FFAA) : sky_accent(t->tm_hour);   // Aura at 12 '
+                    'degrees')])}
+# the ring settings: name -> (day, night, separators, caption)
+RINGS = {
+    "ring-rb": ("GColorRed", "GColorCobaltBlue", 0, "Red / blue"),
+    "ring-gk": ("GColorIslamicGreen", "GColorBlack", 0, "Green / black"),
+    "ring-ok": ("GColorOrange", "GColorBlack", 0, "Orange / black"),
+    "ring-rb-sep": ("GColorRed", "GColorCobaltBlue", 1, "Red / blue, lines"),
+    "ring-one": ("GColorCobaltBlue", "GColorCobaltBlue", 0, "One colour"),
+    "ring-one-sep": ("GColorCobaltBlue", "GColorCobaltBlue", 1, "One colour, lines"),
+}
+CAPTIONS = {}
+for name, (day_c, night_c, sep, caption) in RINGS.items():
+    BODIES[name] = f"#define CR_DAY {day_c}\n#define CR_NIGHT {night_c}\n#define CR_SEP {sep}\n" + BODIES["crown-winter"]
+    VARIANTS[name] = (VARIANTS["crown-winter"][0], name, VARIANTS["crown-winter"][2])
+    CAPTIONS[name] = caption
 
 # sheet rows: label, then (variant, time) per column
 ROWS = [('Quiet A', [('quiet-a', '10:09'), ('quiet-a-dark', '10:09'), ('quiet-a', '23:58')]),
@@ -1051,7 +1201,9 @@ ROWS = [('Quiet A', [('quiet-a', '10:09'), ('quiet-a-dark', '10:09'), ('quiet-a'
  ('Stack', [('stack', '10:09'), ('stack-dark', '10:09'), ('stack', '23:58')]),
  ('Solar', [('solar', '10:09'), ('solar-dark', '10:09'), ('solar', '23:58')]),
  ('Crown, winter', [('crown-winter', '10:09'), ('crown-winter', '19:30'), ('crown-winter', '23:58')]),
- ('Crown, summer', [('crown-summer', '10:09'), ('crown-summer', '19:30'), ('crown-summer', '23:58')])]
+ ('Crown, summer', [('crown-summer', '10:09'), ('crown-summer', '19:30'), ('crown-summer', '23:58')]),
+ ('Ring colours', [('ring-rb', '10:09'), ('ring-gk', '10:09'), ('ring-ok', '23:58')]),
+ ('Ring lines', [('ring-rb-sep', '10:09'), ('ring-one', '23:58'), ('ring-one-sep', '10:09')])]
 
 
 def patch(folder, variant):
@@ -1116,7 +1268,7 @@ def compose(work, rows, out):
             draw.ellipse((x, y, x + cell, y + cell), fill=(70, 70, 74))
             face = Image.open(work / shot_name(variant, clock)).convert("RGB").resize((size, size), Image.NEAREST)
             sheet.paste(face, (x + bezel, y + bezel), mask)
-            text = f"{label}{' dark' if variant.endswith('-dark') else ''}, {clock}"
+            text = f"{CAPTIONS.get(variant, label)}{' dark' if variant.endswith('-dark') else ''}, {clock}"
             draw.text((x + cell / 2, y + cell + 36), text, font=font, fill=(30, 30, 30), anchor="mm")
     sheet.save(out)
 

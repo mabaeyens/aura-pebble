@@ -95,17 +95,64 @@ LAYOUTS = {
   block(ctx, palette(s_sep), GRect(0, 211, 260, 6));
   digits(ctx, clock, 176);
 """},
-    "c": {"spots": [(35, 112, 137), (130, 198, 218), (225, 112, 137)], "bands": r"""
-  block(ctx, palette(s_band), GRect(68, 0, 124, 260));
-  block(ctx, palette(s_sep), GRect(65, 0, 6, 260));
-  block(ctx, palette(s_sep), GRect(189, 0, 6, 260));
-  digits(ctx, hh, 80);
-  digits(ctx, mm, 148);
+    "c": {"spots": [(40, 112, 137), (130, 194, 214), (220, 112, 137)], "bands": r"""
+  block(ctx, palette(s_band), GRect(80, 0, 100, 260));
+  block(ctx, palette(s_sep), GRect(77, 0, 6, 260));
+  block(ctx, palette(s_sep), GRect(177, 0, 6, 260));
+  digits(ctx, hh, 60);
+  digits(ctx, mm, 128);
 """},
 }
 
 
+# Layouts drawn whole. B follows the original round Essential (date on top, time between two rules, weather
+# with low and high below), its two rows following the curve of the screen.
+WORDS = r"""
+static __attribute__((unused)) void word(GContext *ctx, const char *s, GFont f, int cx, int y, GColor ink) {
+  graphics_context_set_text_color(ctx, ink);
+  graphics_draw_text(ctx, s, f, GRect(cx - 80, y, 160, 34), GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+}
+"""
+
+CUSTOM = {
+    "b": r"""
+  const GColor bg = dark ? GColorBlack : palette(s_top), ink = dark ? GColorWhite : GColorBlack;
+  block(ctx, dark ? GColorMagenta : bg, GRect(0, 0, 260, 260));
+  if (!dark) block(ctx, palette(s_band), GRect(0, 87, 260, 78));
+  block(ctx, palette(dark ? 0 : s_sep), GRect(0, 83, 260, 5));
+  block(ctx, palette(dark ? 0 : s_sep), GRect(0, 164, 260, 5));
+  s_slot[0] = C_DAY; s_slot[1] = C_WEATHER;
+  s_wx_ok = true; s_wx_code = 2;
+  comp_icon(ctx, 0, 130, 40);
+  comp_icon(ctx, 1, 130, 216);
+  if (dark) lift_outlines(ctx);
+  GColor words = dark ? GColorWhite : label_color();
+  word(ctx, "SUN", s_f_day, 66, 40, words);
+  word(ctx, "DEC", s_f_day, 194, 40, words);
+  word(ctx, "7\u00b0", fonts_get_system_font(FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM), 78, 185, words);
+  word(ctx, "16\u00b0", fonts_get_system_font(FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM), 187, 185, words);
+  if (dark) graphics_context_set_text_color(ctx, ink);
+  s_band = dark ? 6 : s_band;
+  digits(ctx, clock, 126);
+""",
+}
+
+
+def custom_function(key, dark):
+    return ("static void face_update_proc(Layer *layer, GContext *ctx) {\n"
+            "  s_last_draw = time(NULL);\n"
+            "  time_t now = time(NULL);\n"
+            "  struct tm *t = localtime(&now);\n"
+            "  char clock[8];\n"
+            "  snprintf(clock, sizeof(clock), \"%02d:%02d\", t->tm_hour, t->tm_min);\n"
+            f"  const bool dark = {'true' if dark else 'false'};\n"
+            "  s_top = 0; s_band = 7; s_sep = 6; s_comp = 7; s_timecol = -1;\n"
+            + CUSTOM[key] + "}\n")
+
+
 def draw_function(key, dark):
+    if key in CUSTOM:
+        return custom_function(key, dark)
     spots = LAYOUTS[key]["spots"]
     theme = "  s_top = 6; s_band = 6; s_bot = 0; s_sep = 0; s_comp = 7; s_timecol = -1;\n" if dark else ""
     icons = "".join(f"  comp_icon(ctx, {i}, {x}, {y});\n" for i, (x, y, _) in enumerate(spots))
@@ -134,6 +181,9 @@ def draw_function(key, dark):
             "  (void)clock; (void)hh; (void)mm;\n" + theme + body + labels + "}\n")
 
 
+ORDER = ("b", "a", "c")
+
+
 def patch(folder, key, dark):
     package = folder / "package.json"
     meta = json.loads(package.read_text())
@@ -150,7 +200,8 @@ def patch(folder, key, dark):
         assert found == 1, name
     start = code.index("static void face_update_proc(")
     end = code.index("static void apply_refresh(void);", start)
-    helpers = re.sub(r"^static ", "static __attribute__((unused)) ", HELPERS.replace("static const", "const"), flags=re.M)
+    helpers = re.sub(r"^static (?!__attribute__)", "static __attribute__((unused)) ", HELPERS.replace("static const", "const"), flags=re.M)
+    helpers += WORDS
     source.write_text(code[:start] + helpers + "\n" + draw_function(key, dark) + "\n" + code[end:])
 
 
@@ -205,13 +256,13 @@ def main():
         raise SystemExit("an emulator is already running; not touching it")
     WORK.mkdir(parents=True, exist_ok=True)
     try:
-        for key in LAYOUTS:
+        for key in ORDER:
             render(key, key, False)
             render(key + "-dark", key, True)
     finally:
         pebble(WORK, "kill", check=False)
     compose([[(f"{key}{suffix}-{clock[:2]}.png", f"{key.upper()}{' dark' if suffix else ''}, {clock}")
-              for key in LAYOUTS for clock in TIMES] for suffix in ("", "-dark")], HERE / "essential.png")
+              for suffix in ("", "-dark") for clock in TIMES] for key in ORDER], HERE / "essential.png")
     print("wrote", HERE / "essential.png", "from", WORK)
 
 

@@ -2,7 +2,7 @@ var pkg = require('../../package.json');
 
 // Clay settings schema for the Aura LCD watchface.
 // Values are strings that the C parses as ints (see tuple_int in aura-led-cgw-50.c).
-//  - THEME: 0 automatic (negative after sunset), 1 always day, 2 always night.
+//  - THEME: 0 automatic (negative after sunset), 1 always day, 2 always night, 3 day between two set times.
 //  - PRESET: 0 custom, 1-6 pre-built themes, 13 Aura (accent and forecast follow the temperature) (table in the C).
 //  - DAY_* / NIGHT_* pick background and digit colours for each theme from the full 64-colour
 //    Pebble palette (Clay colour pickers, sent as 0xRRGGBB). If a pick leaves almost no contrast the
@@ -13,7 +13,8 @@ var pkg = require('../../package.json');
 var THEME_OPTIONS = [
   { "label": "Automatic (night after sunset)", "value": "0" },
   { "label": "Always day", "value": "1" },
-  { "label": "Always night", "value": "2" }
+  { "label": "Always night", "value": "2" },
+  { "label": "Day between set times", "value": "3" }
 ];
 
 var PRESET_OPTIONS = [
@@ -39,6 +40,8 @@ module.exports = [
       { "type": "select", "messageKey": "LAYOUT", "label": "Layout", "defaultValue": "0", "options": [{ "label": "Quiet", "value": "0" }, { "label": "Timeline", "value": "2" }, { "label": "Stack", "value": "3" }, { "label": "Solar", "value": "4" }] },
       { "type": "select", "messageKey": "STACK_SIDE", "label": "Date and weather column", "defaultValue": "0", "options": [{ "label": "Right", "value": "0" }, { "label": "Left", "value": "1" }] },
       { "type": "select", "messageKey": "THEME", "label": "Mode", "defaultValue": "0", "options": THEME_OPTIONS },
+      { "type": "input", "messageKey": "LIGHT_FROM", "label": "Light from", "defaultValue": "06:00", "attributes": { "type": "time" } },
+      { "type": "input", "messageKey": "DARK_FROM", "label": "Dark from", "defaultValue": "23:00", "attributes": { "type": "time" } },
       { "type": "select", "messageKey": "PRESET", "label": "Colour scheme", "defaultValue": "0", "options": PRESET_OPTIONS },
       { "type": "color", "messageKey": "DAY_BG", "label": "Day background", "defaultValue": "0xFFFFFF", "sunlight": true, "layout": "COLOR" },
       { "type": "color", "messageKey": "DAY_FG", "label": "Day digits", "defaultValue": "0x000000", "sunlight": true, "layout": "COLOR" },
