@@ -69,6 +69,8 @@
 
 ## Pending
 
+- Aura LCD listing description in the dashboard (`pebble publish` cannot edit it): say four layouts, not three, and mention the separator lines, the Aura theme and the settings preview. This also covers the screenshot part of the 1.8.0 dashboard item below, since 1.9.0 and 1.10.0 replaced the shots from the CLI.
+- Real-watch check of Aura LCD 1.10.0: the settings preview in the phone app, the separator toggle, the rain, snow and storm icons, three-digit temperatures, and how the Aura day colours read (olive to brown at mild temperatures).
 - Decide whether Essential, Sky and Cityscape round the phone's position to two decimals before sending it, as LCD does. Each would need a new release, and the askmira.es privacy pages would change with them.
 - Essential battery: read the dashboard again about 2026-12-05, once 1.6.0 has been out two weeks, and compare with 1.5.0 (default mode 0.65% CPU, 73 µA, -16%; second mode 3.42% CPU, -50%). If the default stays well above LCD (0.07% CPU, 10 µA), split the face into a top layer that repaints only when steps, battery or weather change and a time layer that repaints each minute.
 - Real-watch check of Aura LCD 1.7.0 (Timeline dot-matrix dates with the brighter 5x7 dots and the 7-segment temperatures, Stack sun-line toggle). The permission prompt appeared on the watch's phone and was accepted. Timeline keeps its 2 px grid and the icon left of the temperature, so its bold dots stay smaller than Quiet's 3 px; a Quiet-sized date with the weather as a top-right column was tried and rejected.
@@ -82,6 +84,8 @@
 
 ## Notes
 
+- **Aura LCD settings preview is built from emulator captures.** `src/pkjs/preview-data.js` holds one image per layout variant (black on white, pure red accent, `pebble screenshot --no-correction`), and the page recolours them. A layout change means retaking them, and the separator line rectangles in `index.js` must match the C.
+- **Aura LCD separator toggle uses persist key 35 (`DIVIDERS`).** Key 34 was the Solar-only toggle and stays retired. Preset ids 7 to 13 all resolve to the Aura theme.
 - **Aura LCD Solar is lit segments only and has no forecast.** Layout id 4 draws no unlit segments and no ghosts, and the 4-column forecast and the condition text were removed because the first build looked too tiny on the watch; the forecast arrays are still sent but unused by Solar. Layout ids are persisted and never renumbered (1 stays retired and maps to Quiet).
 
 - **Manifest v2 permissions are written by hand.** `pebble convert-manifest` merges the Internet hosts into one entry and drops the reasons, so each `package.json` carries its own `usesPermissions` block; the emulator does not enforce permissions, only a real watch does. The minimum phone app is Pebble 2.0.0.
