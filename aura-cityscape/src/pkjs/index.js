@@ -40,20 +40,23 @@ function isMetric(s) {
   return defaultMetric();               // 'auto' or unset
 }
 
+// Two decimals (about 1 km) is plenty for weather and shares less than the exact GPS fix.
+function coarse(deg) { return Math.round(deg * 100) / 100; }
+
 // Location precedence (docs/02): the picked city / manual coordinates win when
 // GPS is switched off (picking a city switches it off); otherwise GPS, then the
 // seed. GPS defaults on so a fresh install works before any city is chosen.
 function resolveLocation(s, cb) {
   var lat = parseFloat(String(s.LAT).replace(',', '.')), lon = parseFloat(String(s.LON).replace(',', '.'));
   var hasCoords = !isNaN(lat) && !isNaN(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
-  var city = hasCoords ? { name: s.CITY || SEED.name, lat: lat, lon: lon } : null;
+  var city = hasCoords ? { name: s.CITY || SEED.name, lat: coarse(lat), lon: coarse(lon) } : null;
   var useGPS = s.USE_GPS === undefined ? true : !!s.USE_GPS;
 
   if (!useGPS && city) { cb(city); return; }
 
   if (useGPS) {
     navigator.geolocation.getCurrentPosition(
-      function (pos) { cb({ name: 'My location', lat: pos.coords.latitude, lon: pos.coords.longitude }); },
+      function (pos) { cb({ name: 'My location', lat: coarse(pos.coords.latitude), lon: coarse(pos.coords.longitude) }); },
       function () { cb(city || SEED); },
       { timeout: 12000, maximumAge: 600000 });
     return;

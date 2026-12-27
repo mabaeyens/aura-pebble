@@ -134,8 +134,9 @@ function sendError() {
 function fetchWeather(lat, lon) {
   var s = settings();
   var unit = s.UNITS ? '&temperature_unit=fahrenheit' : '';
-  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat +
-            '&longitude=' + lon + '&current=temperature_2m,weather_code' + unit;
+  // Two decimals (about 1 km) is plenty for weather and shares less than the exact GPS fix.
+  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + Number(lat).toFixed(2) +
+            '&longitude=' + Number(lon).toFixed(2) + '&current=temperature_2m,weather_code' + unit;
   var xhr = new XMLHttpRequest();
   xhr.timeout = 15000;
   xhr.onload = function () {
