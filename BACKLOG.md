@@ -2,6 +2,7 @@
 
 ## Done
 
+- 2026-12-27 Published Aura LCD 1.10.1: folding settings page that only shows what applies.
 - 2026-12-27 Published Aura Essential 1.8.0: evenly spaced complications, fixed LECO clock, new settings page and rounded location, with new store screenshots. Real-watch check still to do, and the askmira.es privacy pages can now be updated.
 - 2026-12-27 Published Aura Sky 1.1.1 and Aura Cityscape 1.1.1: the phone's location is rounded to two decimals before it is sent. Essential still needs its own release before the privacy pages change.
 - 2026-12-27 **Upgraded pebble-tool from 5.3.3 to 5.5.1** (SDK stays on 4.44). Checked first by building Aura LCD with both: same app apart from timestamp, build id and CRC. New: `pebble app-update` changes a store listing's description, title, links and icons without a release (not the banner).
