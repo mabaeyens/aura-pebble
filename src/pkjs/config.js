@@ -6,7 +6,6 @@ var pkg = require('../../package.json');
 //    3 battery, 4 day, 5 weather); matches the C_* enum.
 //  - TOPCOLOR / BANDCOLOR / BOTCOLOR pick the three block colours; the C derives
 //    black or white content from each block's luminance so text stays readable.
-//  - TIMEFONT picks the clock face (matches the time_font() switch in the C).
 //  - SEPCOLOR colours the separator line; "-1" turns it off.
 var SLOT_OPTIONS = [
   { "label": "Nothing", "value": "0" },
@@ -28,14 +27,6 @@ var COLOR_OPTIONS = [
   { "label": "White", "value": "7" },
   { "label": "Dark grey", "value": "8" },
   { "label": "Light grey", "value": "9" }
-];
-
-var FONT_OPTIONS = [
-  { "label": "LECO (segmented)", "value": "0" },
-  { "label": "Roboto (bold)", "value": "1" },
-  { "label": "Bitham (display)", "value": "2" },
-  { "label": "Gothic (plain)", "value": "3" },
-  { "label": "Atkinson Hyperlegible", "value": "4" }
 ];
 
 // How often heart rate and steps may redraw the face. Every minute needs no health events at all
@@ -60,48 +51,47 @@ module.exports = [
   {
     "type": "section",
     "items": [
-      { "type": "heading", "defaultValue": "Complications" },
-      { "type": "text", "defaultValue": "Pick what each of the three top slots shows." },
-      { "type": "select", "messageKey": "SLOT1", "label": "Left", "defaultValue": "4", "options": SLOT_OPTIONS },
-      { "type": "select", "messageKey": "SLOT2", "label": "Middle", "defaultValue": "1", "options": SLOT_OPTIONS },
-      { "type": "select", "messageKey": "SLOT3", "label": "Right", "defaultValue": "3", "options": SLOT_OPTIONS }
-    ]
-  },
-  {
-    "type": "section",
-    "items": [
-      { "type": "heading", "defaultValue": "Colours" },
+      { "type": "heading", "defaultValue": "Look" },
       { "type": "select", "messageKey": "TOPCOLOR", "label": "Top block", "defaultValue": "0", "options": COLOR_OPTIONS },
       { "type": "select", "messageKey": "BANDCOLOR", "label": "Time band", "defaultValue": "7", "options": COLOR_OPTIONS },
       { "type": "select", "messageKey": "BOTCOLOR", "label": "Bottom block", "defaultValue": "0", "options": COLOR_OPTIONS },
-      { "type": "select", "messageKey": "COMPCOLOR", "label": "Complications", "defaultValue": "7", "options": COLOR_OPTIONS },
       { "type": "select", "messageKey": "TIMECOLOR", "label": "Time digits", "defaultValue": "-1", "options": TIME_COLOR_OPTIONS },
+      { "type": "select", "messageKey": "COMPCOLOR", "label": "Icons and labels", "defaultValue": "7", "options": COLOR_OPTIONS },
       { "type": "select", "messageKey": "SEPCOLOR", "label": "Separator", "defaultValue": "6", "options": SEP_OPTIONS }
     ]
   },
   {
     "type": "section",
     "items": [
-      { "type": "heading", "defaultValue": "Time" },
-      { "type": "select", "messageKey": "TIMEFONT", "label": "Font", "defaultValue": "0", "options": FONT_OPTIONS },
-      { "type": "select", "messageKey": "REFRESH", "label": "Heart rate and steps update", "defaultValue": "60", "options": REFRESH_OPTIONS },
-      { "type": "text", "defaultValue": "The time always updates every minute. Shorter periods redraw more often and use more battery." }
+      { "type": "heading", "defaultValue": "Content" },
+      { "type": "select", "messageKey": "SLOT1", "label": "Left", "defaultValue": "4", "options": SLOT_OPTIONS },
+      { "type": "select", "messageKey": "SLOT2", "label": "Middle", "defaultValue": "1", "options": SLOT_OPTIONS },
+      { "type": "select", "messageKey": "SLOT3", "label": "Right", "defaultValue": "3", "options": SLOT_OPTIONS },
+      { "type": "select", "messageKey": "REFRESH", "label": "Health updates", "defaultValue": "60", "options": REFRESH_OPTIONS,
+        "description": "Heart rate and steps. Shorter periods use more battery." }
     ]
   },
   {
     "type": "section",
     "items": [
-      { "type": "heading", "defaultValue": "Weather" },
-      { "type": "text", "defaultValue": "Used by any slot set to Weather, from Open-Meteo." },
-      { "type": "toggle", "messageKey": "UNITS", "label": "Fahrenheit (off = Celsius)", "defaultValue": false },
+      { "type": "heading", "id": "HD_WEATHER", "defaultValue": "Weather" },
+      { "type": "toggle", "messageKey": "UNITS", "label": "Fahrenheit", "defaultValue": false },
+      { "type": "toggle", "messageKey": "USE_GPS", "label": "Use phone location", "defaultValue": true },
       { "type": "input", "messageKey": "SEARCH", "label": "Search a city",
         "attributes": { "placeholder": "e.g. Tokyo, Teruel", "autocomplete": "off" } },
       { "type": "input", "messageKey": "CITY", "label": "Selected",
         "attributes": { "placeholder": "none yet" } },
-      { "type": "toggle", "messageKey": "USE_GPS", "label": "Use phone GPS (off = the city above)", "defaultValue": true },
-      { "type": "text", "defaultValue": "Latitude / longitude fill in when you pick a city; edit them to set a location by hand." },
       { "type": "input", "messageKey": "LAT", "label": "Latitude", "attributes": { "placeholder": "40.4168", "type": "text" } },
-      { "type": "input", "messageKey": "LON", "label": "Longitude", "attributes": { "placeholder": "-3.7038", "type": "text" } }
+      { "type": "input", "messageKey": "LON", "label": "Longitude", "attributes": { "placeholder": "-3.7038", "type": "text" } },
+      { "type": "text", "defaultValue": "Only your position or city, and city searches, are sent to Open-Meteo." }
+    ]
+  },
+  {
+    "type": "section",
+    "items": [
+      { "type": "heading", "defaultValue": "Credits" },
+      { "type": "text", "defaultValue": "A homage to Essential by Kiezel, with the shoe icon reproduced from it. All the code is original. Not affiliated with or endorsed by Kiezel." },
+      { "type": "text", "defaultValue": "LECO 1976 by Samuel Čarnoký. Weather data by Open-Meteo.com (CC BY 4.0)." }
     ]
   },
   {
