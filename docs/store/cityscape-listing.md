@@ -34,7 +34,11 @@ The town is one fixed skyline for every place. That is on purpose: the scene sta
 
 Free and open source.
 
-## What is new in 1.1.0
+## What is new in 1.1.1
+
+Your phone's location is now rounded to two decimals (about 1 km) before it is sent for the forecast. The weather is the same and less is shared.
+
+## What was new in 1.1.0
 
 Rebuilt with the current Pebble SDK, so the app now declares the permissions it uses and the Pebble app asks you to approve them: Internet to Open-Meteo for the forecast (required), for air quality and for city search in the settings (optional), Internet to opendata.aemet.es for the official AEMET forecast in Spain (optional, only if you add your own key), and Location for the weather where you are (optional, pick a city in the settings instead). No visual change.
 

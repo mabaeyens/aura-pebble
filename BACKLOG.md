@@ -2,6 +2,7 @@
 
 ## Done
 
+- 2026-12-27 Published Aura Sky 1.1.1 and Aura Cityscape 1.1.1: the phone's location is rounded to two decimals before it is sent. Essential still needs its own release before the privacy pages change.
 - 2026-12-27 **Upgraded pebble-tool from 5.3.3 to 5.5.1** (SDK stays on 4.44). Checked first by building Aura LCD with both: same app apart from timestamp, build id and CRC. New: `pebble app-update` changes a store listing's description, title, links and icons without a release (not the banner).
 - 2026-12-27 **Published Aura LCD 1.10.0** (tag `lcd-v1.10.0`). Live preview in the settings page (captures in `src/pkjs/preview-data.js`, retake them after a layout change), a real sun arc in Quiet, Timeline and Stack, the Aura temperature theme in place of the mood themes, and weather icons centred by glyph outline. Screenshots in `docs/store/lcd-1.10.0-upload/`, Quiet first. Still to check on a real watch: the preview in the phone app, and the rain, snow and storm icons.
 - 2026-12-27 **Published Aura LCD 1.9.0** (tag `lcd-v1.9.0`). Separator lines in all four layouts behind one setting (on by default, new `DIVIDERS` key and persist key 35), the sun path drawn with the forecast blocks, evened-out spacing, and the Timeline partly cloudy icon fixed. New store screenshots in `docs/store/lcd-1.9.0-upload/`, with unlit segments off. Emulator only: it still needs a real-watch check, and three-digit temperatures are untested.
