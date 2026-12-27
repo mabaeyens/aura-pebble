@@ -14,9 +14,11 @@ function settings() {
   catch (e) { return {}; }
 }
 
-function sendError() {
-  Pebble.sendAppMessage({ 'WX_OK': 0 });
-}
+var REFRESH_MS = 30 * 60 * 1000;
+var SENT_KEY = 'wx-sent';   // when the watch last acknowledged the weather
+
+// A failed refresh keeps the last good reading on the watch instead of blanking it.
+function sendError() { console.log('weather refresh failed'); }
 
 function fetchWeather(lat, lon) {
   var s = settings();
@@ -33,6 +35,8 @@ function fetchWeather(lat, lon) {
         'WX_TEMP': Math.round(d.current.temperature_2m),
         'WX_CODE': d.current.weather_code | 0,
         'WX_OK': 1
+      }, function () {
+        localStorage.setItem(SENT_KEY, String(Date.now()));
       });
     } catch (e) { sendError(); }
   };
@@ -66,17 +70,23 @@ function locateAndFetch() {
 }
 
 Pebble.addEventListener('ready', function () {
-  locateAndFetch();
-  setInterval(locateAndFetch, 30 * 60 * 1000); // refresh every 30 minutes
+  // The face restarts after every visit to the menu, so skip the fetch while the
+  // last weather is fresh. A watch that has lost it asks for one itself.
+  var age = Date.now() - Number(localStorage.getItem(SENT_KEY) || 0);
+  if (age < 0 || age >= REFRESH_MS) { locateAndFetch(); }
+  setInterval(locateAndFetch, REFRESH_MS);
 });
 
 // Saving the settings fetches right away, so a new weather slot, city or unit doesn't wait.
 // Clay stores the settings in its own handler, registered first; the delay lets it send them.
-Pebble.addEventListener('webviewclosed', function () {
-  setTimeout(locateAndFetch, 2000);
+Pebble.addEventListener('webviewclosed', function (e) {
+  if (e && e.response) {
+    localStorage.removeItem(SENT_KEY);   // new settings: the last weather no longer counts
+    setTimeout(locateAndFetch, 2000);
+  }
 });
 
-// The watch can trigger an immediate refresh by messaging us.
+// The watch messages us to ask for weather.
 Pebble.addEventListener('appmessage', function () {
   locateAndFetch();
 });

@@ -1,7 +1,7 @@
 {
   "name": "aura-essential",
   "author": "Miguel Angel Baeyens",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "keywords": [
     "pebble-app"
   ],
@@ -76,7 +76,8 @@
       "LON",
       "WX_TEMP",
       "WX_CODE",
-      "WX_OK"
+      "WX_OK",
+      "REQUEST"
     ],
     "resources": {
       "media": [
