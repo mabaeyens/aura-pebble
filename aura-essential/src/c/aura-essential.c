@@ -50,6 +50,9 @@ static const uint32_t COLOR_HEX[10] = {
 #define PKEY_COMPCOLOR 15
 #define PKEY_TIMECOLOR 16
 #define PKEY_REFRESH   17   // seconds between health-driven redraws; 60 = the minute tick only
+#define PKEY_WX_TIME   18   // when the last weather arrived
+
+#define WX_STALE_S (6 * 3600)   // older than this, weather is hidden, not shown as current
 
 // Pull in the MESSAGE_KEY_* ids from the generated header rather than declaring
 // them extern by hand. pebble-tool 5.0.40 emits them as extern uint32_t globals
@@ -72,6 +75,11 @@ static int  s_refresh  = 60;  // seconds between health-driven redraws; 60 = min
 static int  s_wx_temp  = 0;
 static int  s_wx_code  = 0;
 static bool s_wx_ok    = false;
+static int  s_wx_time  = 0;    // arrival of that weather
+
+static bool weather_ok(void) {
+  return s_wx_ok && (int)time(NULL) - s_wx_time < WX_STALE_S;
+}
 
 static GFont s_f_num;     // numeric complication labels, LECO (segmented)
 static GFont s_f_date;    // larger LECO for the date inside the calendar
@@ -208,6 +216,13 @@ static void wx_cloud(GContext *ctx, int cx, int cy, GColor col) {
   graphics_fill_rect(ctx, GRect(cx - 18, cy - 3, 37, 8), 0, GCornerNone);
 }
 
+// Outlines are the icon stamped on a ring ~3px out; the icons are solid shapes,
+// so 12 stamps fill the same ~3px disc that every offset within it would.
+static const int8_t RING[12][2] = {
+  { 3, 1 }, { 3, -1 }, { -3, 1 }, { -3, -1 }, { 1, 3 }, { -1, 3 },
+  { 1, -3 }, { -1, -3 }, { 2, 2 }, { 2, -2 }, { -2, 2 }, { -2, -2 }
+};
+
 static void wx_sun(GContext *ctx, int cx, int cy, GColor col, int r) {
   graphics_context_set_fill_color(ctx, col);
   graphics_fill_circle(ctx, GPoint(cx, cy), r);
@@ -229,11 +244,12 @@ static void wx_sun(GContext *ctx, int cx, int cy, GColor col, int r) {
 // compound with the outer halo into a thicker outward outline.
 static void wx_sun_outlined(GContext *ctx, int cx, int cy, GColor fill, int r) {
   if (!gcolor_equal(fill, GColorBlack)) {
-    for (int dy = -3; dy <= 3; dy++)
-      for (int dx = -3; dx <= 3; dx++) {
-        if (dx * dx + dy * dy > 10) continue;
-        wx_sun(ctx, cx + dx, cy + dy, GColorBlack, r);
-      }
+    for (int i = 0; i < 12; i++) wx_sun(ctx, cx + RING[i][0], cy + RING[i][1], GColorBlack, r);
+    // the thin ray tips also need the four straight offsets, or each shows a nick
+    for (int i = -3; i <= 3; i += 6) {
+      wx_sun(ctx, cx + i, cy, GColorBlack, r);
+      wx_sun(ctx, cx, cy + i, GColorBlack, r);
+    }
   }
   wx_sun(ctx, cx, cy, fill, r);
 }
@@ -293,7 +309,7 @@ static void render_icon(GContext *ctx, int type, int cx, int dx, int dy, GColor 
       break;
     }
     case C_DAY: icon_calendar(ctx, icx, icy, col); break;
-    case C_WEATHER: icon_weather(ctx, icx, icy, col, s_wx_code, s_wx_ok); break;
+    case C_WEATHER: icon_weather(ctx, icx, icy, col, s_wx_code, weather_ok()); break;
     default: break;
   }
 }
@@ -328,7 +344,7 @@ static GFont comp_label(int type, char *label, size_t n) {
       return s_f_day;
     }
     case C_WEATHER:
-      if (s_wx_ok) snprintf(label, n, "%d", s_wx_temp);   // LECO has no degree
+      if (weather_ok()) snprintf(label, n, "%d", s_wx_temp);   // LECO has no degree
       else snprintf(label, n, "--");                      // no data, so the cloud isn't read as overcast
       break;
   }
@@ -358,7 +374,7 @@ static int icon_width(int type) {
     case C_BATTERY: return 36;
     case C_DAY:     return 47;
     case C_WEATHER: {
-      int cat = s_wx_ok ? wx_category(s_wx_code) : WX_CLOUD;
+      int cat = weather_ok() ? wx_category(s_wx_code) : WX_CLOUD;
       return cat == WX_PARTLY ? 60 : cat == WX_CLEAR ? 53 : 49;
     }
     default: return 0;
@@ -385,12 +401,6 @@ static void draw_comp(GContext *ctx, int type, int cx) {
     graphics_context_set_compositing_mode(ctx, GCompOpSet);
     graphics_draw_bitmap_in_rect(ctx, s_shoe_bmp, dst);
   } else {
-    // The halo is the icon stamped on a ring ~3px out; the icons are solid shapes,
-    // so 12 stamps fill the same ~3px disc the old 36 did.
-    static const int8_t RING[12][2] = {
-      { 3, 1 }, { 3, -1 }, { -3, 1 }, { -3, -1 }, { 1, 3 }, { -1, 3 },
-      { 1, -3 }, { -1, -3 }, { 2, 2 }, { 2, -2 }, { -2, 2 }, { -2, -2 }
-    };
     for (int i = 0; i < 12; i++) render_icon(ctx, type, cx, RING[i][0], RING[i][1], GColorBlack);
     render_icon(ctx, type, cx, 0, 0, palette(s_comp));  // fill on top of the outline
     if (type == C_DAY) {
@@ -406,6 +416,7 @@ static void draw_comp(GContext *ctx, int type, int cx) {
 }
 
 static time_t s_last_draw;   // when the face was last painted, for throttling health redraws
+static char s_shown[3][12];  // the labels on screen, to skip health redraws that change nothing
 
 static void face_update_proc(Layer *layer, GContext *ctx) {
   s_last_draw = time(NULL);
@@ -434,6 +445,7 @@ static void face_update_proc(Layer *layer, GContext *ctx) {
   for (int i = 0; i < 3; i++) {
     if (s_slot[i] <= C_NONE || s_slot[i] > C_WEATHER) continue;
     font[i] = comp_label(s_slot[i], label[i], sizeof(label[i]));
+    memcpy(s_shown[i], label[i], sizeof(s_shown[i]));
     text_w[i] = graphics_text_layout_get_content_size(
         label[i], font[i], GRect(0, 0, w, 40), GTextOverflowModeFill, GTextAlignmentLeft).w;
     int right;
@@ -513,6 +525,7 @@ static void inbox_received_handler(DictionaryIterator *iter, void *context) {
   if ((tp = dict_find(iter, MESSAGE_KEY_WX_OK)))     { s_wx_ok   = tp->value->int32; persist_write_bool(PKEY_WX_OK, s_wx_ok); }
   if ((tp = dict_find(iter, MESSAGE_KEY_WX_TEMP)))   { s_wx_temp = tp->value->int32; persist_write_int(PKEY_WX_TEMP, s_wx_temp); }
   if ((tp = dict_find(iter, MESSAGE_KEY_WX_CODE)))   { s_wx_code = tp->value->int32; persist_write_int(PKEY_WX_CODE, s_wx_code); }
+  if (dict_find(iter, MESSAGE_KEY_WX_OK))            { s_wx_time = (int)time(NULL); persist_write_int(PKEY_WX_TIME, s_wx_time); }
   layer_mark_dirty(s_layer);
 }
 
@@ -530,6 +543,7 @@ static void load_settings(void) {
   if (persist_exists(PKEY_WX_TEMP))   s_wx_temp = persist_read_int(PKEY_WX_TEMP);
   if (persist_exists(PKEY_WX_CODE))   s_wx_code = persist_read_int(PKEY_WX_CODE);
   if (persist_exists(PKEY_WX_OK))     s_wx_ok   = persist_read_bool(PKEY_WX_OK);
+  s_wx_time = persist_exists(PKEY_WX_TIME) ? persist_read_int(PKEY_WX_TIME) : (int)time(NULL);   // older saves: count as fresh once
 }
 
 #define INBOX_SIZE  1024   // a full Clay settings frame is ~350 B; headroom for long city names
@@ -541,9 +555,22 @@ static void load_settings(void) {
 // at all and the minute tick does the work. A shorter period is for workouts.
 static AppTimer *s_health_timer;
 
+// Repaint only if a steps or heart rate label would now read differently.
+static void redraw_if_changed(void) {
+  for (int i = 0; i < 3; i++) {
+    if (s_slot[i] != C_STEPS && s_slot[i] != C_HEART) continue;
+    char label[12];
+    comp_label(s_slot[i], label, sizeof(label));
+    if (strcmp(label, s_shown[i])) {
+      layer_mark_dirty(s_layer);
+      return;
+    }
+  }
+}
+
 static void health_redraw(void *data) {
   s_health_timer = NULL;
-  layer_mark_dirty(s_layer);
+  redraw_if_changed();
 }
 
 static void health_handler(HealthEventType event, void *context) {
@@ -551,7 +578,7 @@ static void health_handler(HealthEventType event, void *context) {
       event != HealthEventSignificantUpdate) return;
   int wait = s_refresh - (int)(time(NULL) - s_last_draw);
   if (wait <= 0) {
-    layer_mark_dirty(s_layer);
+    redraw_if_changed();
   } else if (!s_health_timer) {
     s_health_timer = app_timer_register(wait * 1000, health_redraw, NULL);   // trailing update, so the last event isn't lost
   }
@@ -566,7 +593,32 @@ static void apply_refresh(void) {
 #endif
 }
 
-static void tick_handler(struct tm *t, TimeUnits units) { layer_mark_dirty(s_layer); }
+// The phone fetches every half hour, but its JS can be suspended, so the watch
+// asks as a fallback once the data is a little older than that.
+static time_t s_asked;
+
+static void request_weather_if_stale(void) {
+  if (s_slot[0] != C_WEATHER && s_slot[1] != C_WEATHER && s_slot[2] != C_WEATHER) return;
+  time_t now = time(NULL);
+  if ((s_wx_ok && (int)now - s_wx_time < 35 * 60) || now - s_asked < 10 * 60) return;
+  if (!connection_service_peek_pebble_app_connection()) return;   // nobody to ask
+  DictionaryIterator *out;
+  if (app_message_outbox_begin(&out) != APP_MSG_OK) return;
+  dict_write_uint8(out, MESSAGE_KEY_REQUEST, 1);
+  if (app_message_outbox_send() == APP_MSG_OK) s_asked = now;
+}
+
+// A request the phone never got is asked again at the next check.
+static void outbox_failed_handler(DictionaryIterator *iter, AppMessageResult reason, void *context) {
+  s_asked = 0;
+}
+
+static void first_request(void *data) { request_weather_if_stale(); }
+
+static void tick_handler(struct tm *t, TimeUnits units) {
+  layer_mark_dirty(s_layer);
+  if (t->tm_min % 5 == 0) request_weather_if_stale();
+}
 static void battery_handler(BatteryChargeState state)   { layer_mark_dirty(s_layer); }
 
 static void window_load(Window *window) {
@@ -589,6 +641,7 @@ static void init(void) {
   load_settings();
 
   s_window = window_create();
+  window_set_background_color(s_window, GColorClear);   // the face paints every pixel itself
   window_set_window_handlers(s_window, (WindowHandlers){
     .load = window_load,
     .unload = window_unload,
@@ -600,9 +653,11 @@ static void init(void) {
   apply_refresh();
 
   app_message_register_inbox_received(inbox_received_handler);
-  // The watch only receives (Clay settings incl. the city strings, and the weather
-  // frame) and never sends, so the system maximum buffers just waste heap.
+  app_message_register_outbox_failed(outbox_failed_handler);
+  // The watch receives Clay settings (incl. the city strings) and the weather, and
+  // sends only a one byte weather request, so the maximum buffers just waste heap.
   app_message_open(INBOX_SIZE, OUTBOX_SIZE);
+  app_timer_register(3000, first_request, NULL);   // once the phone's JS has had time to start
 }
 
 static void deinit(void) {

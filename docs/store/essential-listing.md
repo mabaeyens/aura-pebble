@@ -1,3 +1,7 @@
+## What is new in 1.8.1
+
+A little easier on the battery. A failed weather update keeps the last reading (for up to 6 hours) instead of showing dashes, weather is not fetched again every time you return to the face, and the watch asks the phone for it when its data gets old.
+
 ## What is new in 1.8.0
 
 A cleaner top block: the three complications are spaced evenly with equal margins, and an empty slot gives its room to the others. The heart is smaller, the storm icon is redrawn, and labels turn black on light colours so they stay readable.
