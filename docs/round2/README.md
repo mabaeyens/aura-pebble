@@ -18,6 +18,14 @@ Starting point for bringing the faces to the Pebble Round 2 (platform `gabbro`, 
 - **Pixel Board:** works well. Date and sunset lines centred, city name dropped from the header. The clock nearly touches the edge at its top corners.
 - **LCD Quiet:** the tightest. Forecast bars narrowed, moon moved to the top, date and weather nudged inwards. Needs its own circular layout.
 
+## Current mockups
+
+One self-contained script per face builds a patched copy, runs the `gabbro` emulator and composes the sheet: `uv run docs/round2/essential.py` (also `lcd.py` and `pixel.py`). The faces' own source is never touched, and weather and sun times are fixed sample values.
+
+![Essential on the round screen, arc and tower layouts, light and dark](essential.png)
+
+The other sheets are records of the LCD and Pixel explorations: [all layouts](layouts.png), [dark](layouts-dark.png), [curved text](curved.png), [23:58](late.png) and [the 24 hour crown](crown.png).
+
 ## Open
 
 - Lay each face out for the circle, from the bounds, without losing the Time 2 layout.
