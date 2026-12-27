@@ -118,22 +118,22 @@ CUSTOM = {
     "b": r"""
   const GColor bg = dark ? GColorBlack : palette(s_top), ink = dark ? GColorWhite : GColorBlack;
   block(ctx, dark ? GColorMagenta : bg, GRect(0, 0, 260, 260));
-  if (!dark) block(ctx, palette(s_band), GRect(0, 87, 260, 78));
-  block(ctx, palette(dark ? 0 : s_sep), GRect(0, 83, 260, 5));
-  block(ctx, palette(dark ? 0 : s_sep), GRect(0, 164, 260, 5));
+  if (!dark) block(ctx, palette(s_band), GRect(0, 91, 260, 78));
+  block(ctx, palette(dark ? 0 : s_sep), GRect(0, 87, 260, 5));
+  block(ctx, palette(dark ? 0 : s_sep), GRect(0, 168, 260, 5));
   s_slot[0] = C_DAY; s_slot[1] = C_WEATHER;
   s_wx_ok = true; s_wx_code = 2;
   comp_icon(ctx, 0, 130, 40);
-  comp_icon(ctx, 1, 130, 216);
+  comp_icon(ctx, 1, 130, 220);
   if (dark) lift_outlines(ctx);
   GColor words = dark ? GColorWhite : label_color();
   word(ctx, "SUN", s_f_day, 66, 40, words);
   word(ctx, "DEC", s_f_day, 194, 40, words);
-  word(ctx, "7\u00b0", fonts_get_system_font(FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM), 78, 185, words);
-  word(ctx, "16\u00b0", fonts_get_system_font(FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM), 187, 185, words);
+  word(ctx, "7\u00b0", fonts_get_system_font(FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM), 78, 189, words);
+  word(ctx, "16\u00b0", fonts_get_system_font(FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM), 187, 189, words);
   if (dark) graphics_context_set_text_color(ctx, ink);
   s_band = dark ? 6 : s_band;
-  digits(ctx, clock, 126);
+  digits(ctx, clock, 130);
 """,
 }
 
