@@ -8,18 +8,19 @@ var clayConfig = require('./config');
 var previewData = require('./preview-data');
 
 // Runs on the generated config page (injected via toString, so it must be fully
-// self-contained). Gives the page an Aura identity instead of the plain default:
-// a branded header, wide rounded section cards, aligned labels, and an accent
-// Save button in Aura's sky colours.
+// self-contained): a one line header, sections that fold under their headings and
+// only the settings that do something with the current choices.
 function clayStyle() {
   var clayConfig = this;
   var css = [
     'body{background:#0e1116;color:#e6edf3;}',
-    '#aura-hd{padding:26px 16px 20px;text-align:center;',
-      'background:linear-gradient(160deg,#20344f,#0e1116);}',
-    '#aura-hd .wm{font-size:30px;font-weight:700;letter-spacing:9px;color:#fff;}',
-    '#aura-hd .sub{margin-top:6px;font-size:12px;letter-spacing:2px;',
-      'color:#8aa0b6;text-transform:uppercase;}',
+    '#aura-hd{padding:10px 16px;text-align:center;font-size:15px;font-weight:700;',
+      'letter-spacing:5px;color:#fff;background:linear-gradient(160deg,#20344f,#0e1116);}',
+    '.section.fold>.component-heading{cursor:pointer;position:relative;}',
+    '.section.fold>.component-heading:after{content:"\u25BE";display:block !important;position:absolute;right:18px;left:auto;top:50%;bottom:auto;',
+      'width:auto;height:auto;border:0;background:none;margin:-.6em 0 0;font-size:20px;line-height:1.2;color:#c3d0de;}',
+    '.section.fold.shut>.component-heading:after{content:"\u25B8";}',
+    '.section.fold.shut>:not(.component-heading){display:none !important;}',
     '.section{margin:16px 12px;border-radius:16px;overflow:hidden;',
       'background:#171d27;box-shadow:0 1px 6px rgba(0,0,0,.45);}',
     '.item{padding:15px 18px;}',
@@ -38,7 +39,7 @@ function clayStyle() {
     if (document.getElementById('aura-hd')) { return; }
     var hd = document.createElement('div');
     hd.id = 'aura-hd';
-    hd.innerHTML = '<div class="wm">AURA</div><div class="sub">LED CGW-50 watchface</div>';
+    hd.innerHTML = 'AURA LCD';
     document.body.insertBefore(hd, document.body.firstChild);
   });
 
@@ -175,13 +176,45 @@ function clayStyle() {
     render();
   });
 
-  // The accent colour picker only matters while "Automatic" is off.
+  // Each section with a heading folds under it, all but the first closed. A setting
+  // that does nothing with the current choices is hidden. The rules mirror what each
+  // layout draws and apply_theme in the C: change them together.
   clayConfig.on(clayConfig.EVENTS.AFTER_BUILD, function () {
-    var auto = clayConfig.getItemByMessageKey('ACCENT_AUTO');
-    var pick = clayConfig.getItemByMessageKey('ACCENT');
-    if (!auto || !pick) { return; }
-    function sync() { if (auto.get()) { pick.hide(); } else { pick.show(); } }
-    auto.on('change', sync);
+    var sections = document.querySelectorAll('.section'), open = true;
+    Array.prototype.forEach.call(sections, function (section) {
+      var head = section.firstElementChild;
+      if (!head || head.className.indexOf('component-heading') < 0) { return; }
+      section.classList.add('fold');
+      if (!open) { section.classList.add('shut'); }
+      open = false;
+      head.onclick = function () { section.classList.toggle('shut'); };
+    });
+
+    function get(key) { var item = clayConfig.getItemByMessageKey(key); return item ? item.get() : undefined; }
+    function show(key, on) {
+      var item = clayConfig.getItemByMessageKey(key);
+      if (item) { if (on) { item.show(); } else { item.hide(); } }
+    }
+    function sync() {
+      var layout = +get('LAYOUT'), theme = +get('THEME'), custom = +get('PRESET') === 0;
+      var stack = layout === 3, solar = layout === 4, rows = !stack && !solar;   // Quiet and Timeline
+      show('STACK_SIDE', stack);
+      show('STACK_SUN', stack);
+      show('DATE_STYLE', rows);
+      show('DATE_BOLD', !rows || +get('DATE_STYLE') >= 3);   // only the styles with LCD segments
+      show('SUN_BOLD', rows);
+      show('GHOSTS', !solar);
+      show('DAY_BG', custom && theme !== 2);
+      show('DAY_FG', custom && theme !== 2);
+      show('NIGHT_BG', custom && theme !== 1);
+      show('NIGHT_FG', custom && theme !== 1);
+      show('ACCENT', !get('ACCENT_AUTO'));
+      ['SEARCH', 'CITY', 'LAT', 'LON'].forEach(function (key) { show(key, !get('USE_GPS')); });
+    }
+    ['LAYOUT', 'THEME', 'PRESET', 'DATE_STYLE', 'ACCENT_AUTO', 'USE_GPS'].forEach(function (key) {
+      var item = clayConfig.getItemByMessageKey(key);
+      if (item) { item.on('change', sync); }
+    });
     sync();
   });
 
