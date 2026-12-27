@@ -97,6 +97,8 @@
 
 ## Notes
 
+- PebbleOS redraws the whole window on any layer_mark_dirty, so splitting a face into layers saves no battery. Redraw less often instead: skip unchanged labels, draw once per data refresh.
+- `pebble publish --pbw <file>` uploads an already built bundle without booting the emulator or adding a GIF to the listing.
 - **Aura LCD settings preview is built from emulator captures.** `src/pkjs/preview-data.js` holds one image per layout variant (black on white, pure red accent, `pebble screenshot --no-correction`), and the page recolours them. A layout change means retaking them, and the separator line rectangles in `index.js` must match the C.
 - **Aura LCD separator toggle uses persist key 35 (`DIVIDERS`).** Key 34 was the Solar-only toggle and stays retired. Preset ids 7 to 13 all resolve to the Aura theme.
 - **Aura LCD Solar is lit segments only and has no forecast.** Layout id 4 draws no unlit segments and no ghosts, and the 4-column forecast and the condition text were removed because the first build looked too tiny on the watch; the forecast arrays are still sent but unused by Solar. Layout ids are persisted and never renumbered (1 stays retired and maps to Quiet).
