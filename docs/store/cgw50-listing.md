@@ -1,6 +1,6 @@
 # Aura LCD: store listing
 
-Built file: `aura-led-CGW-50/build/aura-led-CGW-50.pbw` (version 1.0.0, emery only).
+Built file: `aura-led-CGW-50/build/aura-led-CGW-50.pbw` (emery only).
 
 ## Title
 
@@ -12,13 +12,17 @@ A calm LCD watchface for the Pebble Time 2: sharp 7-segment time, a sun path wit
 
 ## Description
 
-A watchface that keeps the look of a classic Casio LCD and reorganises it for reading at a glance. The time is drawn in sharp slanted 7-segment digits and the date in 14-segment LCD letters. Under the date, a small LCD arch shows the sun's path with the time left until sunset (or sunrise at night). The bottom shows the current temperature with the day's low and high, and the next 12 hours of temperature and rain chance. After sunset the face turns negative with amber digits.
+A watchface that keeps the look of a classic Casio LCD and reorganises it for reading at a glance. The time is drawn in sharp slanted 7-segment digits and the date in 14-segment LCD letters. Under the date, a small LCD arch shows the sun's path with the time left until sunset (or sunrise at night). The bottom shows the current temperature with the day's low and high, and the next 12 hours of temperature and rain chance. After sunset the face turns negative with amber digits. Thin lines separate the blocks, and you can turn them off.
 
 Four layouts (Quiet, Timeline, Stack and Solar), 13 colour themes with a day and a night look (including one that follows the weather), accent, date lettering, 24 hour or 12 hour time and units are all set in the settings page. Weather, forecast and sun times come from Open-Meteo, with a worldwide city search or the phone's GPS. No account or API key.
 
 Inspired by the Casio CGW-50 "Cosmo Phase". An independent, non-commercial tribute, not affiliated with or endorsed by Casio. Free and open source.
 
 Credits: digit rendering adapted from PT2-LCD221 by Kicou (MIT); segment shapes from the 7-Segment font by Jan Bobrowski and DSEG14 by Keshikan, and Weather Icons by Erik Flowers (all SIL OFL 1.1); weather data by Open-Meteo.com (CC BY 4.0).
+
+## Release notes (1.9.0)
+
+New: thin separator lines in all four layouts, meeting each other like the lines on an old LCD watch. A single "Separator lines between the blocks" setting turns them off; it is on by default and replaces the Solar-only one. Quiet and Timeline draw the sun path with the same blocks as the 12 hour forecast, and Stack does the same along the bottom. Spacing is evened out in every layout, and the forecast sits centred when no rain is due. Fixed: in Timeline the partly cloudy icon showed as three dots.
 
 ## Release notes (1.8.0)
 

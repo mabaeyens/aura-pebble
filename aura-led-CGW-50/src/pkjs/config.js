@@ -47,7 +47,7 @@ module.exports = [
       { "type": "select", "messageKey": "STACK_SIDE", "label": "Stack: date and weather column", "defaultValue": "0",
         "options": [{ "label": "Right of the time", "value": "0" }, { "label": "Left of the time", "value": "1" }] },
       { "type": "toggle", "messageKey": "STACK_SUN", "label": "Stack: show sun line", "defaultValue": true },
-      { "type": "toggle", "messageKey": "SOLAR_RULES", "label": "Solar: separator lines between the blocks", "defaultValue": false }
+      { "type": "toggle", "messageKey": "DIVIDERS", "label": "Separator lines between the blocks", "defaultValue": true }
     ]
   },
   {

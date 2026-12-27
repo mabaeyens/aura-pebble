@@ -37,7 +37,7 @@
 #define PKEY_BOLD_WX 30
 #define PKEY_WX_TIME 31     // when the last weather push arrived (time_t as int)
 #define PKEY_STACK_SUN 32
-#define PKEY_SOLAR_RULES 34 // Solar: separator lines
+#define PKEY_DIVIDERS 35  // separator lines, all layouts (34 was the Solar-only toggle, off by default)
 #define WX_STALE_S (6 * 3600)   // older than this, weather and forecast are hidden, not shown as current
 #define PKEY_COLOR_RGB 26   // set once DAY_*, NIGHT_* and ACCENT hold 0xRRGGBB instead of a palette index
 
@@ -53,9 +53,9 @@
 // 3 stack, 4 solar. Id 1 was the Panel layout, now retired; a stored 1 is treated as quiet.
 typedef struct { int date_y, strip_base, time_y, time_w, time_h, hair_y, bot_y, mx, step, labels; } Geo;
 static const Geo GEO[5] = {
-  {  2,  37,  78, 32, 78, 157, 161,  8, 7, 1 },   // quiet
+  {  0,  37,  78, 32, 78, 157, 161,  8, 7, 1 },   // quiet
   { -1,  31,  71, 34, 82, 154, 158,  8, 7, 1 },   // 1: retired, never selected
-  {  9, 131,  46, 32, 78, 0,   167,  8, 0, 1 },   // timeline
+  {  3, 127,  41, 32, 78, 0,   167,  8, 0, 1 },   // timeline
   {  0, 223,   6, 60, 92, 0,     0,  8, 0, 0 },   // stack
   { -1,   0,  62, 36, 74, 0,     0,  6, 0, 0 },   // 4: solar (drawn from fixed rows, see paint_solar)
 };
@@ -207,6 +207,21 @@ static void apply_theme(struct tm *t) {
 
 // ---------------------------------------------------------------------------
 // Drawing helpers
+
+// 1 px separators. They run to the screen edges or to another line, so that they meet.
+static bool s_dividers = true;
+
+static void rule(GContext *ctx, int x0, int x1, int y) {
+  if (!s_dividers) return;
+  graphics_context_set_fill_color(ctx, s_fg);
+  graphics_fill_rect(ctx, GRect(x0, y, x1 - x0, 1), 0, GCornerNone);
+}
+
+static void vrule(GContext *ctx, int x, int y0, int y1) {
+  if (!s_dividers) return;
+  graphics_context_set_fill_color(ctx, s_fg);
+  graphics_fill_rect(ctx, GRect(x, y0, 1, y1 - y0), 0, GCornerNone);
+}
 
 static void draw_text(GContext *ctx, const char *s, GFont f, GRect box, GTextAlignment al) {
   graphics_draw_text(ctx, s, f, box, GTextOverflowModeFill, al, NULL);
@@ -367,41 +382,33 @@ static void draw_moon(GContext *ctx, int cx, int cy, int r, time_t t) {
   }
 }
 
-// Daylight bar: sunrise to sunset by day, sunset to sunrise by night. Lit cells are the time
-// already elapsed; the current cell stands out in the foreground colour and a little taller.
-// Sun path drawn like an LCD bar graph: columns of small blocks rise to an arch from sunrise to
-// sunset. The whole arch stays unlit and only the current moment is highlighted; at night the highlight
-// waits at the end the sun will start from.
-static void draw_arc(GContext *ctx, int x0, int w, int hy, int rows, int now_min) {
-  const int col = 4, row = 3;
+// Sun path: the same blocks as the 12 hour forecast, rising to an arch from sunrise to sunset. Only the
+// current moment is in the full accent; at night it waits at the end the sun will start from.
+static void draw_arc_blocks(GContext *ctx, int x0, int step, int rows, int hy, int now_min) {
+  const int bw = step - 2, seg = 4;
   int len = s_sunset - s_sunrise;
   if (len < 60) len = 60;
   bool day = now_min >= s_sunrise && now_min < s_sunset;
-  int cols = w / col;
-  // only the current moment is lit; at night the lit column waits at the end the sun will start from
-  int cur = day ? (now_min - s_sunrise) * cols / len : now_min < s_sunrise ? 0 : cols - 1;
-  graphics_context_set_fill_color(ctx, mix(s_fg, s_bg, 18));
-  graphics_fill_rect(ctx, GRect(x0, hy, cols * col - 1, 1), 0, GCornerNone);
-  for (int c = 0; c < cols; c++) {
-    int n = 1 + (rows - 1) * sin_lookup((2 * c + 1) * (TRIG_MAX_ANGLE / 2) / (2 * cols)) / TRIG_MAX_RATIO;
-    GColor k = c == cur ? s_accent : mix(s_fg, s_bg, 26);
-    graphics_context_set_fill_color(ctx, k);
-    for (int r = 0; r < n; r++) graphics_fill_rect(ctx, GRect(x0 + c * col, hy - (r + 1) * row + 1, col - 1, row - 1), 0, GCornerNone);
+  int cur = day ? (now_min - s_sunrise) * 12 / len : now_min < s_sunrise ? 0 : 11;
+  for (int c = 0; c < 12; c++) {
+    int n = 1 + (rows - 1) * sin_lookup((2 * c + 1) * (TRIG_MAX_ANGLE / 2) / 24) / TRIG_MAX_RATIO;
+    graphics_context_set_fill_color(ctx, c == cur ? s_accent : mix(s_accent, s_bg, 62));
+    for (int k = 0; k < n; k++) graphics_fill_rect(ctx, GRect(x0 + c * step, hy - (k + 1) * seg + 1, bw, seg - 1), 0, GCornerNone);
   }
 }
 
 // Top block: on the left the countdown to the next sunset (by day) or sunrise (at night), on the
 // right the sun's path. G.strip_base is the top of the block; layouts without room draw the arch only.
 static void draw_daylight(GContext *ctx, int now_min) {
-  if (!G.labels) { draw_arc(ctx, G.mx, W - 2 * G.mx, G.strip_base, 4, now_min); return; }
+  if (!G.labels) { draw_arc_blocks(ctx, 11, 15, 5, 225, now_min); return; }   // Stack: full width, below the last line
   const int y0 = G.strip_base;
   bool day = now_min >= s_sunrise && now_min < s_sunset;
   if (s_sunset == s_sunrise || s_sunset - s_sunrise >= 1440) {   // the phone sends 0/0 (polar night) or 0/1440 (midnight sun): no countdown to show
     s_ghosts_on = false;
     graphics_context_set_text_color(ctx, s_fg);
-    draw_text(ctx, day ? "MIDNIGHT SUN" : "POLAR NIGHT", fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD), GRect(G.mx - 1, y0 + 6, 100, 24), GTextAlignmentLeft);
+    draw_text(ctx, day ? "MIDNIGHT SUN" : "POLAR NIGHT", fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD), GRect(0, y0 + 8, 103, 18), GTextAlignmentCenter);
     s_ghosts_on = s_ghosts;
-    draw_arc(ctx, W / 2 + 8, W - G.mx - (W / 2 + 8), y0 + 31, 7, now_min);
+    draw_arc_blocks(ctx, 111, 7, 8, y0 + 31, now_min);
     return;
   }
   int mins = day ? s_sunset - now_min : now_min < s_sunrise ? s_sunrise - now_min : 1440 - now_min + s_sunrise;
@@ -409,14 +416,13 @@ static void draw_daylight(GContext *ctx, int now_min) {
   snprintf(cd, sizeof(cd), "%d:%02d", mins / 60, mins % 60);
   s_ghosts_on = false;
   graphics_context_set_text_color(ctx, mix(s_fg, s_bg, 62));
-  draw_text(ctx, day ? "SUNSET IN" : "SUNRISE IN", fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD), GRect(G.mx - 1, y0 - 4, 90, 16), GTextAlignmentLeft);
+  draw_text(ctx, day ? "SUNSET IN" : "SUNRISE IN", fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD), GRect(0, y0 - 2, 103, 16), GTextAlignmentCenter);
   set_aa(s_fg);
   s_bold7 = s_bold_sun;
-  lcd_str(ctx, cd, G.mx, y0 + 14, 12, 18, 3);
+  lcd_str(ctx, cd, (103 - lcd_width(cd, 12, 18, 3)) / 2, y0 + 14, 12, 18, 3);
   s_bold7 = 0;
   s_ghosts_on = s_ghosts;
-  int ax = W / 2 + 8;
-  draw_arc(ctx, ax, W - G.mx - ax, y0 + 31, 7, now_min);
+  draw_arc_blocks(ctx, 111, 7, 8, y0 + 31, now_min);
 }
 
 static const char *wx_glyph(int code, bool night) {
@@ -438,14 +444,17 @@ static uint8_t s_fc_t[FC_N], s_fc_p[FC_N];   // temperature + 50, rain percent
 static int s_fc_hour = -1;                   // local hour of the first sample
 
 static void draw_forecast(GContext *ctx, struct tm *tm) {
-  const int step = G.step, bw = step - 2, x0 = W - G.mx - FC_SHOW * step + 2;
-  const int seg = 4, maxseg = 8, base = G.bot_y + 51;
+  const int step = G.step, bw = step - 2, x0 = 111;
+  const int seg = 4, maxseg = 8;
+  int off = s_fc_hour < 0 ? -1 : (tm->tm_hour - s_fc_hour + 24) % 24;
+  if (off > FC_N - FC_SHOW) off = -1;   // forecast too old: hide it rather than draw shifted hours
+  bool rain = false;
+  for (int i = 0; off >= 0 && i < FC_SHOW; i++) rain |= s_fc_p[off + i] >= 20;
+  const int y = rain ? 163 : 168, base = y + 49;
   GFont f = fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD);
   graphics_context_set_text_color(ctx, mix(s_fg, s_bg, 62));
-  draw_text(ctx, "NEXT 12H", f, GRect(x0 - 1, G.bot_y + 1, 90, 16), GTextAlignmentLeft);
-  if (s_fc_hour < 0) return;
-  int off = (tm->tm_hour - s_fc_hour + 24) % 24;
-  if (off > FC_N - FC_SHOW) return;   // forecast too old: hide it rather than draw shifted hours
+  draw_text(ctx, "NEXT 12H", f, GRect(104, y, W - 104, 16), GTextAlignmentCenter);
+  if (off < 0) return;
   int lo = 255, hi = 0;
   for (int i = 0; i < FC_SHOW; i++) {
     int v = s_fc_t[off + i];
@@ -475,7 +484,7 @@ static void paint_timeline(GContext *ctx, struct tm *tm, int now_min) {
   const int mx = G.mx;
   draw_date(ctx, tm, mx, G.date_y);
   if (s_wx_show) {   // current temperature, top right, in the same 7-segment digits as the time
-    const int tw = 8, th = 16, tg = 3, ty = G.date_y + 7;
+    const int tw = 8, th = 16, tg = 3, ty = G.date_y + 6;
     snprintf(buf, sizeof(buf), "%d", s_wx_temp);
     int bw7 = lcd_width(buf, tw, th, tg), tx = W - mx - bw7 - 7;
     s_ghosts_on = false;
@@ -486,7 +495,7 @@ static void paint_timeline(GContext *ctx, struct tm *tm, int now_min) {
     graphics_context_set_stroke_color(ctx, s_fg);
     graphics_draw_circle(ctx, GPoint(tx + bw7 + 4, ty + 2), 2);
     graphics_context_set_text_color(ctx, icon_color());
-    draw_text(ctx, wx_glyph(s_wx_code, s_night), s_f_wx, GRect(tx - 36, G.date_y - 2, 34, 30), GTextAlignmentRight);
+    draw_text(ctx, wx_glyph(s_wx_code, s_night), s_f_wx, GRect(tx - 46, G.date_y - 4, 44, 30), GTextAlignmentRight);
   }
   s_ghosts_on = s_ghosts;
   if (s_time24) snprintf(buf, sizeof(buf), "%02d:%02d", tm->tm_hour, tm->tm_min);
@@ -495,18 +504,27 @@ static void paint_timeline(GContext *ctx, struct tm *tm, int now_min) {
   lcd_centered(ctx, buf, G.time_w, G.time_h, 5, GRect(0, G.time_y, W, G.time_h));
   s_bold7 = 0;
   draw_daylight(ctx, now_min);
+  rule(ctx, 0, W, 35);
+  rule(ctx, 0, W, 124);
+  rule(ctx, 0, W, 165);
+  vrule(ctx, 103, 124, 165);   // countdown | sun path
 
   // forecast, full width
-  const int step = 15, bw = 13, x0 = 10, seg = 4, maxseg = 7, base = G.bot_y + 48;
+  const int step = 15, bw = 13, x0 = 11, seg = 4, maxseg = 7, x1 = x0 + 11 * step + bw;
+  int off = s_fc_hour < 0 ? -1 : (tm->tm_hour - s_fc_hour + 24) % 24;
+  if (off > FC_N - FC_SHOW) off = -1;   // forecast too old: hide it rather than draw shifted hours
+  bool rain = false;
+  for (int i = 0; off >= 0 && i < FC_SHOW; i++) rain |= s_fc_p[off + i] >= 20;
+  const int y = rain ? 169 : 173, base = y + 46;
   graphics_context_set_text_color(ctx, mix(s_fg, s_bg, 62));
-  draw_text(ctx, "NEXT 12H", fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD), GRect(x0 - 2, G.bot_y, 90, 16), GTextAlignmentLeft);
+  draw_text(ctx, "NEXT 12H", fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD), GRect(x0 - 1, y, 90, 16), GTextAlignmentLeft);
   if (s_wx_show) {
-    const int hw = 7, hh = 14, hg = 2, hy = G.bot_y + 1;   // low / high, 7-segment like the countdown above
+    const int hw = 7, hh = 14, hg = 2, hy = y + 1;   // low / high, 7-segment like the countdown above
     char lo[8], hi[8];
     snprintf(lo, sizeof(lo), "%d", s_wx_lo);
     snprintf(hi, sizeof(hi), "%d", s_wx_hi);
     int lw = lcd_width(lo, hw, hh, hg), hiw = lcd_width(hi, hw, hh, hg);
-    int x = W - mx - (lw + 9 + hiw + 7);
+    int x = x1 - (lw + 9 + hiw + 6);
     s_ghosts_on = false;
     s_bold7 = s_bold_wx;
     set_aa(s_fg);
@@ -519,9 +537,7 @@ static void paint_timeline(GContext *ctx, struct tm *tm, int now_min) {
     graphics_context_set_stroke_color(ctx, s_fg);
     graphics_draw_circle(ctx, GPoint(x + lw + 9 + hiw + 3, hy + 2), 2);
   }
-  if (s_fc_hour < 0) return;
-  int off = (tm->tm_hour - s_fc_hour + 24) % 24;
-  if (off > FC_N - FC_SHOW) return;   // forecast too old: hide it rather than draw shifted hours
+  if (off < 0) return;
   int lo = 255, hi = 0;
   for (int i = 0; i < FC_SHOW; i++) {
     int v = s_fc_t[off + i];
@@ -547,20 +563,7 @@ static void paint_timeline(GContext *ctx, struct tm *tm, int now_min) {
 // forecast columns three hours apart. Rows are fixed, so it does not use the Geo table.
 
 static bool s_bt_ok = true;
-static bool s_solar_rules;   // draw the separator lines (off by default)
 static BatteryChargeState s_batt;
-
-static void solar_rule(GContext *ctx, int y) {
-  if (!s_solar_rules) return;
-  graphics_context_set_fill_color(ctx, s_fg);
-  graphics_fill_rect(ctx, GRect(6, y, W - 12, 1), 0, GCornerNone);
-}
-
-static void solar_vrule(GContext *ctx, int x, int y0, int y1) {
-  if (!s_solar_rules) return;
-  graphics_context_set_fill_color(ctx, s_fg);
-  graphics_fill_rect(ctx, GRect(x, y0, 1, y1 - y0), 0, GCornerNone);
-}
 
 // A number in Gothic with a small degree ring after it, centred on cx. Returns the total width.
 static int solar_deg_text(GContext *ctx, int val, GFont f, int cx, int ty, int ring_y, GColor c) {
@@ -613,7 +616,7 @@ static void solar_battery(GContext *ctx, int x, int y) {
 
 // The sun (or moon) on the dotted arc. `pct` is how far along the day (or night) we are, -1 for no marker.
 static void solar_arc(GContext *ctx, int pct, bool night) {
-  const int cx = 100, cy = 56, rx = 78, ry = 22, n = 40;
+  const int cx = 100, cy = 56, rx = 78, ry = 18, n = 40;   // ry keeps the noon sun below the header line
   GColor lit = s_fg, unlit = mix(s_fg, s_bg, 52);
   for (int i = 0; i <= n; i++) {
     int32_t a = (TRIG_MAX_ANGLE / 2) * i / n;
@@ -621,10 +624,14 @@ static void solar_arc(GContext *ctx, int pct, bool night) {
     graphics_context_set_fill_color(ctx, pct >= 0 && i * 100 <= pct * n ? lit : unlit);
     graphics_fill_rect(ctx, GRect(x - 1, y - 1, 2, 2), 0, GCornerNone);
   }
-  graphics_context_set_fill_color(ctx, s_fg);
-  graphics_fill_rect(ctx, GRect(6, cy, 16, 2), 0, GCornerNone);
-  graphics_context_set_fill_color(ctx, unlit);
-  graphics_fill_rect(ctx, GRect(W - 22, cy, 16, 2), 0, GCornerNone);
+  if (s_dividers) {
+    rule(ctx, 0, W, cy + 1);   // the horizon
+  } else {
+    graphics_context_set_fill_color(ctx, s_fg);
+    graphics_fill_rect(ctx, GRect(6, cy, 16, 2), 0, GCornerNone);
+    graphics_context_set_fill_color(ctx, unlit);
+    graphics_fill_rect(ctx, GRect(W - 22, cy, 16, 2), 0, GCornerNone);
+  }
   if (pct < 0) return;
   int32_t a = (TRIG_MAX_ANGLE / 2) * pct / 100;
   int mx = cx - rx * cos_lookup(a) / TRIG_MAX_RATIO, my = cy - ry * sin_lookup(a) / TRIG_MAX_RATIO;
@@ -658,7 +665,7 @@ static void paint_solar(GContext *ctx, struct tm *tm, int now_min) {
   s_ghosts_on = false;   // Solar shows lit segments only
 
   // header
-  draw_date(ctx, tm, 8, -1);
+  draw_date(ctx, tm, 8, -2);
   solar_bluetooth(ctx, 142, 6);
   solar_battery(ctx, 164, 7);
 
@@ -670,7 +677,7 @@ static void paint_solar(GContext *ctx, struct tm *tm, int now_min) {
   if (!polar) {
     snprintf(buf, sizeof(buf), "%d%%", pct);
     graphics_context_set_text_color(ctx, dim);
-    draw_text(ctx, buf, g14, GRect(70, 40, 60, 18), GTextAlignmentCenter);
+    draw_text(ctx, buf, g14, GRect(70, 41, 60, 18), GTextAlignmentCenter);
   }
 
   // time
@@ -681,7 +688,11 @@ static void paint_solar(GContext *ctx, struct tm *tm, int now_min) {
   s_bold7 = 0;
 
   // sunrise and sunset
-  solar_rule(ctx, 140);
+  rule(ctx, 0, W, 25);
+  rule(ctx, 0, W, 140);
+  rule(ctx, 0, W, 168);
+  vrule(ctx, 56, 168, H);
+  vrule(ctx, 138, 168, H);
   graphics_context_set_text_color(ctx, s_fg);
   if (polar) {
     draw_text(ctx, len <= 0 ? "POLAR NIGHT" : "MIDNIGHT SUN", g24b, GRect(0, 139, W, 30), GTextAlignmentCenter);
@@ -691,38 +702,35 @@ static void paint_solar(GContext *ctx, struct tm *tm, int now_min) {
     draw_text(ctx, buf, g24b, GRect(26, 139, 80, 30), GTextAlignmentLeft);
     solar_clock_text(buf, sizeof(buf), s_sunset);
     GSize ss = graphics_text_layout_get_content_size(buf, g24b, GRect(0, 0, 100, 30), GTextOverflowModeFill, GTextAlignmentLeft);
-    solar_horizon(ctx, W - 6 - ss.w - 24, 145, false);
-    draw_text(ctx, buf, g24b, GRect(W - 6 - ss.w - 2, 139, ss.w + 6, 30), GTextAlignmentLeft);
+    solar_horizon(ctx, W - 3 - ss.w - 24, 145, false);
+    draw_text(ctx, buf, g24b, GRect(W - 3 - ss.w - 2, 139, ss.w + 6, 30), GTextAlignmentLeft);
   }
-  solar_rule(ctx, 168);
 
   // current weather: icon | temperature | high and low, the condition underneath
-  solar_vrule(ctx, 56, 172, 218);
-  solar_vrule(ctx, 138, 172, 218);
   if (s_wx_show) {
     graphics_context_set_text_color(ctx, icon_color());
-    draw_text(ctx, wx_glyph(s_wx_code, s_night), s_f_wx36, GRect(-12, 172, 84, 46), GTextAlignmentCenter);   // wide box: the sun-and-cloud glyph must not wrap
+    draw_text(ctx, wx_glyph(s_wx_code, s_night), s_f_wx36, GRect(-14, 172, 84, 46), GTextAlignmentCenter);   // wide box: the sun-and-cloud glyph must not wrap
     snprintf(buf, sizeof(buf), "%d", s_wx_temp);
     const int tw = strlen(buf) > 2 ? 16 : 23, th = 42;
     int bw7 = lcd_width(buf, tw, th, 3);
-    int tx = 97 - (bw7 + 27) / 2;
+    int tx = 98 - (bw7 + 27) / 2;
     s_bold7 = s_bold_wx;
     set_aa(s_fg);
-    lcd_str(ctx, buf, tx, 174, tw, th, 3);
+    lcd_str(ctx, buf, tx, 177, tw, th, 3);
     s_bold7 = 0;
     graphics_context_set_stroke_color(ctx, s_fg);
     graphics_context_set_stroke_width(ctx, 2);
-    graphics_draw_circle(ctx, GPoint(tx + bw7 + 6, 178), 2);
+    graphics_draw_circle(ctx, GPoint(tx + bw7 + 6, 181), 2);
     graphics_context_set_stroke_width(ctx, 1);
     graphics_context_set_text_color(ctx, s_fg);
-    draw_text(ctx, s_fahr ? "F" : "C", g24b, GRect(tx + bw7 + 11, 167, 24, 30), GTextAlignmentLeft);
+    draw_text(ctx, s_fahr ? "F" : "C", g24b, GRect(tx + bw7 + 11, 170, 24, 30), GTextAlignmentLeft);
     graphics_context_set_text_color(ctx, dim);
-    draw_text(ctx, "H", g14b, GRect(143, 173, 14, 18), GTextAlignmentLeft);
-    draw_text(ctx, "L", g14b, GRect(143, 196, 14, 18), GTextAlignmentLeft);
-    solar_deg_text(ctx, s_wx_hi, g24b, 175, 167, 178, s_fg);
-    solar_deg_text(ctx, s_wx_lo, g24b, 175, 190, 201, s_fg);
+    draw_text(ctx, "H", g14b, GRect(148, 177, 14, 18), GTextAlignmentLeft);
+    draw_text(ctx, "L", g14b, GRect(148, 200, 14, 18), GTextAlignmentLeft);
+    solar_deg_text(ctx, s_wx_hi, g24b, 180, 171, 182, s_fg);
+    solar_deg_text(ctx, s_wx_lo, g24b, 180, 194, 205, s_fg);
   } else {
-    lcd_str(ctx, "--", 71, 174, 23, 42, 3);
+    lcd_str(ctx, "--", 71, 177, 23, 42, 3);
   }
 }
 
@@ -731,10 +739,13 @@ static void paint_solar(GContext *ctx, struct tm *tm, int now_min) {
 // the offset is fixed by the full block (digits and weather, y 5..200) so it doesn't jump when weather hides.
 static void paint_stack(GContext *ctx, struct tm *tm, time_t now, int now_min) {
   const int w = G.time_w, h = G.time_h, gap = 5;
-  const int dy = s_stack_sun ? 0 : (H - (201 - 5)) / 2 - 5;
+  // With the sun strip the digits and column sit between the top and its line at y 206; without it
+  // they spread over the whole height. e is that extra room.
+  const int e = s_stack_sun ? 0 : 7;
   const int dw = lcd_width("88", w, h, gap);
-  const int x0 = s_stack_left ? W - 6 - dw : 6;   // digits
-  const int ax = s_stack_left ? 0 : x0 + dw, aw = s_stack_left ? x0 : W - ax;   // column area
+  const int x0 = s_stack_left ? 64 : 4;   // digits
+  const int line = s_stack_left ? 59 : 140;   // between the digits and the column
+  const int ax = s_stack_left ? 0 : line + 1, aw = s_stack_left ? line : W - ax;   // column area
   const int cx = ax + aw / 2;   // column centre
   char hh[4], mm[4], buf[16];
   if (s_time24) snprintf(hh, sizeof(hh), "%02d", tm->tm_hour);
@@ -742,8 +753,8 @@ static void paint_stack(GContext *ctx, struct tm *tm, time_t now, int now_min) {
   snprintf(mm, sizeof(mm), "%02d", tm->tm_min);
   s_ghosts_on = s_ghosts;
   s_bold7 = s_bold_time;
-  lcd_str(ctx, hh, x0 + lcd_width("88", w, h, gap) - lcd_width(hh, w, h, gap), 5 + dy, w, h, gap);
-  lcd_str(ctx, mm, x0, 105 + dy, w, h, gap);
+  lcd_str(ctx, hh, x0 + lcd_width("88", w, h, gap) - lcd_width(hh, w, h, gap), 8 + e, w, h, gap);
+  lcd_str(ctx, mm, x0, 107 + 2 * e, w, h, gap);
   s_bold7 = 0;
 
   char d[4], mo[4], dd[4];
@@ -753,23 +764,27 @@ static void paint_stack(GContext *ctx, struct tm *tm, time_t now, int now_min) {
   mo[3] = 0;
   snprintf(dd, sizeof(dd), "%d", tm->tm_mday);
   s_ghosts_on = s_ghosts;
-  lcd14_centered(ctx, d, cx, 5 + dy, 20, 2, s_accent);
-  lcd14_centered(ctx, s_mdy ? mo : dd, cx, 33 + dy, 20, 2, s_fg);
-  lcd14_centered(ctx, s_mdy ? dd : mo, cx, 61 + dy, 20, 2, s_fg);
-  draw_moon(ctx, cx, 103 + dy, 10, now);
+  lcd14_centered(ctx, d, cx, 8 + e, 20, 2, s_accent);
+  lcd14_centered(ctx, s_mdy ? mo : dd, cx, 35 + e, 20, 2, s_fg);
+  lcd14_centered(ctx, s_mdy ? dd : mo, cx, 62 + e, 20, 2, s_fg);
+  draw_moon(ctx, cx, 104 + (s_stack_sun ? 0 : 10), 10, now);
+  vrule(ctx, line, 0, s_stack_sun ? 206 : H);
+  rule(ctx, s_stack_left ? 0 : line, s_stack_left ? line : W, s_stack_sun ? 88 : 96);
+  rule(ctx, s_stack_left ? 0 : line, s_stack_left ? line : W, s_stack_sun ? 120 : 132);
+  if (s_stack_sun) rule(ctx, 0, W, 206);
   if (s_wx_show) {
     graphics_context_set_text_color(ctx, icon_color());
-    draw_text(ctx, wx_glyph(s_wx_code, s_night), s_f_wx, GRect(ax, 123 + dy, aw, 34), GTextAlignmentCenter);
+    draw_text(ctx, wx_glyph(s_wx_code, s_night), s_f_wx, GRect(ax, 121 + 2 * e, aw, 34), GTextAlignmentCenter);
     snprintf(buf, sizeof(buf), "%d", s_wx_temp);
     s_ink = s_fg;
     int tw = lcd_width(buf, 11, 21, 3);
     int tx = cx - (tw + 9) / 2;
     s_bold7 = s_bold_wx;
-    lcd_str(ctx, buf, tx, 159 + dy, 11, 21, 3);
+    lcd_str(ctx, buf, tx, 156 + 2 * e, 11, 21, 3);
     s_bold7 = 0;
     graphics_context_set_stroke_color(ctx, s_fg);
     graphics_context_set_stroke_width(ctx, 2);
-    graphics_draw_circle(ctx, GPoint(tx + tw + 5, 162 + dy), 3);
+    graphics_draw_circle(ctx, GPoint(tx + tw + 5, 159 + 2 * e), 3);
     graphics_context_set_stroke_width(ctx, 1);
     char lo[8], hi[8];
     snprintf(lo, sizeof(lo), "%d", s_wx_lo);
@@ -784,13 +799,13 @@ static void paint_stack(GContext *ctx, struct tm *tm, time_t now, int now_min) {
     }
     int x = cx - (10 + sl.w + 6 + 10 + sh.w) / 2;
     graphics_context_set_stroke_color(ctx, s_accent);
-    tri(ctx, x, 194 + dy, false);
+    tri(ctx, x, 186 + 2 * e, false);
     graphics_context_set_text_color(ctx, s_fg);
-    draw_text(ctx, lo, lf, GRect(x + 10, 183 + dy, sl.w + 4, 28), GTextAlignmentLeft);
+    draw_text(ctx, lo, lf, GRect(x + 10, 175 + 2 * e, sl.w + 4, 28), GTextAlignmentLeft);
     x += 10 + sl.w + 6;
     graphics_context_set_stroke_color(ctx, s_accent);
-    tri(ctx, x, 194 + dy, true);
-    draw_text(ctx, hi, lf, GRect(x + 10, 183 + dy, sh.w + 4, 28), GTextAlignmentLeft);
+    tri(ctx, x, 186 + 2 * e, true);
+    draw_text(ctx, hi, lf, GRect(x + 10, 175 + 2 * e, sh.w + 4, 28), GTextAlignmentLeft);
   }
   if (s_stack_sun) draw_daylight(ctx, now_min);
 }
@@ -811,7 +826,7 @@ static void canvas_update(Layer *layer, GContext *ctx) {
   if (s_layout == 4) { paint_solar(ctx, tm, now_min); return; }
 
   draw_date(ctx, tm, G.mx, G.date_y);
-  draw_moon(ctx, W - G.mx - 9, G.date_y + 16, 9, now);
+  draw_moon(ctx, W - G.mx - 9, G.date_y + 17, 9, now);
   draw_daylight(ctx, now_min);
 
   if (s_time24) snprintf(buf, sizeof(buf), "%02d:%02d", tm->tm_hour, tm->tm_min);
@@ -822,17 +837,19 @@ static void canvas_update(Layer *layer, GContext *ctx) {
 
 
   // Bottom-left: weather icon, current temperature large, low / high small
-  int by = G.bot_y, mx = G.mx;
-  graphics_context_set_text_color(ctx, icon_color());
-  if (s_wx_show) {
-    draw_text(ctx, wx_glyph(s_wx_code, s_night), s_f_wx, GRect(mx, by + 2, 40, 36), GTextAlignmentLeft);
-    snprintf(buf, sizeof(buf), "%d", s_wx_temp);
-  } else {
-    snprintf(buf, sizeof(buf), "--");
-  }
+  int by = G.bot_y + 2, mx = G.mx;
+  if (s_wx_show) snprintf(buf, sizeof(buf), "%d", s_wx_temp);
+  else snprintf(buf, sizeof(buf), "--");
   int tw = strlen(buf) > 2 ? 12 : 15;
   s_ghosts_on = s_ghosts;
-  int tx = mx + 38;
+  // icon (38 px), digits and degree ring (9 px), centred left of the line at x 103
+  int ix = (103 - (38 + lcd_width(buf, tw, 34, 4) + 9)) / 2;
+  if (ix < 1) ix = 1;
+  int tx = ix + 38;
+  if (s_wx_show) {
+    graphics_context_set_text_color(ctx, icon_color());
+    draw_text(ctx, wx_glyph(s_wx_code, s_night), s_f_wx, GRect(ix, by + 2, 40, 36), GTextAlignmentLeft);
+  }
   s_bold7 = s_bold_wx;
   lcd_str(ctx, buf, tx, by + 4, tw, 34, 4);
   s_bold7 = 0;
@@ -845,14 +862,25 @@ static void canvas_update(Layer *layer, GContext *ctx) {
     char lo[8], hi[8];
     snprintf(lo, sizeof(lo), "%d", s_wx_lo);
     snprintf(hi, sizeof(hi), "%d", s_wx_hi);
+    int lw = graphics_text_layout_get_content_size(lo, f, GRect(0, 0, 60, 28), GTextOverflowModeFill, GTextAlignmentLeft).w;
+    int hw = graphics_text_layout_get_content_size(hi, f, GRect(0, 0, 60, 28), GTextOverflowModeFill, GTextAlignmentLeft).w;
+    int x = (103 - (10 + lw + 12 + 10 + hw)) / 2;
     graphics_context_set_stroke_color(ctx, s_accent);
-    tri(ctx, mx, by + 47, false);
+    tri(ctx, x, by + 47, false);
     graphics_context_set_text_color(ctx, s_fg);
-    draw_text(ctx, lo, f, GRect(mx + 10, by + 36, 40, 28), GTextAlignmentLeft);
-    tri(ctx, mx + 44, by + 47, true);
-    draw_text(ctx, hi, f, GRect(mx + 54, by + 36, 40, 28), GTextAlignmentLeft);
+    draw_text(ctx, lo, f, GRect(x + 10, by + 36, lw + 4, 28), GTextAlignmentLeft);
+    x += 10 + lw + 12;
+    graphics_context_set_stroke_color(ctx, s_accent);
+    tri(ctx, x, by + 47, true);
+    draw_text(ctx, hi, f, GRect(x + 10, by + 36, hw + 4, 28), GTextAlignmentLeft);
   }
   draw_forecast(ctx, tm);
+
+  rule(ctx, 0, W, 35);              // under the date
+  rule(ctx, 0, W, 73);              // above the time
+  rule(ctx, 0, W, 160);             // under the time
+  vrule(ctx, 103, 35, 73);          // countdown | sun path
+  vrule(ctx, 103, 160, H);          // weather | forecast
 }
 
 // ---------------------------------------------------------------------------
@@ -904,7 +932,7 @@ static void inbox_received_handler(DictionaryIterator *iter, void *context) {
   GET_INT(LAYOUT, s_layout, PKEY_LAYOUT)
   GET_INT(STACK_SIDE, s_stack_left, PKEY_STACKSIDE)
   GET_BOOL(STACK_SUN, s_stack_sun, PKEY_STACK_SUN)
-  GET_BOOL(SOLAR_RULES, s_solar_rules, PKEY_SOLAR_RULES)
+  GET_BOOL(DIVIDERS, s_dividers, PKEY_DIVIDERS)
   if (s_layout == 1) s_layout = 0;
   GET_INT(DATE_STYLE, s_date_style, PKEY_DATESTYLE)
   GET_INT(FC_H, s_fc_hour, PKEY_FC + 1)
@@ -969,7 +997,7 @@ static void load_settings(void) {
   LOAD_INT(s_layout, PKEY_LAYOUT)
   LOAD_INT(s_stack_left, PKEY_STACKSIDE)
   LOAD_BOOL(s_stack_sun, PKEY_STACK_SUN)
-  LOAD_BOOL(s_solar_rules, PKEY_SOLAR_RULES)
+  LOAD_BOOL(s_dividers, PKEY_DIVIDERS)
   LOAD_INT(s_date_style, PKEY_DATESTYLE)
   if (s_layout < 0 || s_layout > 4 || s_layout == 1) s_layout = 0;
   if (persist_exists(PKEY_FC)) persist_read_data(PKEY_FC, s_fc_t, FC_N);
