@@ -58,6 +58,7 @@ git subtree split --prefix="$dir" -b "$branch"
 # fast-forwards the branch ref to the new tip.
 echo "pinning $branch to targetPlatforms=[emery]"
 wt="$(mktemp -d)"
+trap 'git worktree remove --force "$wt" 2>/dev/null || true' EXIT
 git worktree add -q --detach "$wt" "$branch"
 python3 - "$wt/package.json" <<'PY'
 import json, sys
@@ -70,11 +71,14 @@ with open(path, "w") as f:
     f.write("\n")
 PY
 git -C "$wt" add package.json
-GIT_COMMITTER_NAME="Miguel A. Baeyens" \
-GIT_COMMITTER_EMAIL="8981792+mabaeyens@users.noreply.github.com" \
-  git -C "$wt" commit -q \
-    --author="Miguel A. Baeyens <8981792+mabaeyens@users.noreply.github.com>" \
-    -m "cloudpebble: build Emery (Pebble Time 2) only on this deploy branch"
+# a face that already targets only emery has nothing to commit
+if ! git -C "$wt" diff --cached --quiet; then
+  GIT_COMMITTER_NAME="Miguel A. Baeyens" \
+  GIT_COMMITTER_EMAIL="8981792+mabaeyens@users.noreply.github.com" \
+    git -C "$wt" commit -q \
+      --author="Miguel A. Baeyens <8981792+mabaeyens@users.noreply.github.com>" \
+      -m "cloudpebble: build Emery (Pebble Time 2) only on this deploy branch"
+fi
 newtip="$(git -C "$wt" rev-parse HEAD)"
 git worktree remove --force "$wt"
 git branch -f "$branch" "$newtip"
