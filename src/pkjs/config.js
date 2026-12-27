@@ -83,7 +83,7 @@ module.exports = [
         "attributes": { "placeholder": "none yet" } },
       { "type": "input", "messageKey": "LAT", "label": "Latitude", "attributes": { "placeholder": "40.4168", "type": "text" } },
       { "type": "input", "messageKey": "LON", "label": "Longitude", "attributes": { "placeholder": "-3.7038", "type": "text" } },
-      { "type": "text", "defaultValue": "Only your position or city, and city searches, are sent to Open-Meteo." }
+      { "type": "text", "defaultValue": "Open-Meteo receives your location rounded to about 1 km, or the city you search for. Nothing else is sent." }
     ]
   },
   {
