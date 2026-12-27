@@ -361,6 +361,8 @@ function sunTimes(d, off) {
 }
 
 var fetchSeq = 0;   // only the newest request may update the watch
+var REFRESH_MS = 30 * 60 * 1000;
+var SENT_KEY = 'wx-sent';   // when the watch last acknowledged a forecast
 
 function fetchWeather(lat, lon) {
   var s = settings();
@@ -400,6 +402,8 @@ function fetchWeather(lat, lon) {
         'SUNRISE': sun.rise,
         'SUNSET': sun.set,
         'WX_OK': 1
+      }, function () {
+        localStorage.setItem(SENT_KEY, String(Date.now()));
       });
     } catch (e) { console.log('weather parse: ' + e); sendError(); }
   };
@@ -428,19 +432,24 @@ function locateAndFetch() {
 
 Pebble.addEventListener('ready', function () {
   console.log('ready');
-  locateAndFetch();
-  setInterval(locateAndFetch, 30 * 60 * 1000); // refresh every 30 minutes
+  // The face restarts after every visit to the menu, so skip the fetch while the
+  // last forecast is fresh. A watch that has lost it asks for one itself.
+  var age = Date.now() - Number(localStorage.getItem(SENT_KEY) || 0);
+  if (age < 0 || age >= REFRESH_MS) { locateAndFetch(); }
+  setInterval(locateAndFetch, REFRESH_MS);
 });
 
 // A settings save (units, city, GPS) must show up now, not at the next 30 minute tick. Clay has
 // already written the new values to localStorage by the time this fires (its own listener is
 // registered first), so a short delay is enough.
 Pebble.addEventListener('webviewclosed', function (e) {
-  if (e && e.response) { setTimeout(locateAndFetch, 500); }
+  if (e && e.response) {
+    localStorage.removeItem(SENT_KEY);   // new settings: the last forecast no longer counts
+    setTimeout(locateAndFetch, 500);
+  }
 });
 
-// The watch never messages the phone; this is only a manual hook for testing
-// (e.g. `pebble send-app-message` from the emulator) to force an immediate refresh.
+// The watch only messages the phone to ask for weather.
 Pebble.addEventListener('appmessage', function () {
   locateAndFetch();
 });

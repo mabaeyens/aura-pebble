@@ -919,8 +919,30 @@ static void refresh(void) {
 static void conn_handler(bool connected) { s_bt_ok = connected; refresh(); }
 static void batt_handler(BatteryChargeState st) { s_batt = st; refresh(); }
 
+// The phone fetches every half hour, but its JS can be suspended, so the watch
+// asks as a fallback once the data is a little older than that.
+static time_t s_asked;
+
+static void request_weather_if_stale(void) {
+  time_t now = time(NULL);
+  if ((s_wx_ok && (int)now - s_wx_time < 35 * 60) || now - s_asked < 10 * 60) return;
+  if (!connection_service_peek_pebble_app_connection()) return;   // nobody to ask
+  DictionaryIterator *out;
+  if (app_message_outbox_begin(&out) != APP_MSG_OK) return;
+  dict_write_uint8(out, MESSAGE_KEY_REQUEST, 1);
+  if (app_message_outbox_send() == APP_MSG_OK) s_asked = now;
+}
+
+// A request the phone never got is asked again at the next check.
+static void outbox_failed_handler(DictionaryIterator *iter, AppMessageResult reason, void *context) {
+  s_asked = 0;
+}
+
+static void first_request(void *data) { request_weather_if_stale(); }
+
 static void tick_handler(struct tm *t, TimeUnits units) {
   refresh();
+  if (t->tm_min % 5 == 0) request_weather_if_stale();
 }
 
 static int tuple_int(Tuple *tp) {
@@ -1058,7 +1080,9 @@ static void init(void) {
   connection_service_subscribe((ConnectionHandlers){ .pebble_app_connection_handler = conn_handler });
   battery_state_service_subscribe(batt_handler);
   app_message_register_inbox_received(inbox_received_handler);
+  app_message_register_outbox_failed(outbox_failed_handler);
   app_message_open(512, 64);   // Clay sends the whole settings dict (incl. search text, city, coordinates); keep headroom
+  app_timer_register(3000, first_request, NULL);   // once the phone's JS has had time to start
 }
 
 static void deinit(void) {

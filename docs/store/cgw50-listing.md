@@ -20,6 +20,10 @@ Inspired by the Casio CGW-50 "Cosmo Phase". An independent, non-commercial tribu
 
 Credits: digit rendering adapted from PT2-LCD221 by Kicou (MIT); segment shapes from the 7-Segment font by Jan Bobrowski and DSEG14 by Keshikan, and Weather Icons by Erik Flowers (all SIL OFL 1.1); weather data by Open-Meteo.com (CC BY 4.0).
 
+## Release notes (1.10.2)
+
+Weather is not fetched again every time you return to the face, and the watch now asks the phone for it when its data gets old.
+
 ## Release notes (1.10.1)
 
 A simpler settings page: it folds into sections and only shows the settings that apply to the layout and options you have chosen.
