@@ -46,7 +46,7 @@ To run on a real watch, enable **Dev Connect** in the Pebble phone app, then `pe
 
 ## Settings
 
-The Essential and LCD faces each have a settings screen (open it from the Pebble phone app), built with [Clay](https://github.com/pebble-dev/clay). On aura-essential you choose what each of the three top complications shows, the colour of each block, the separator colour, and the clock font. On aura-lcd you choose the layout, the theme, the day and night colours, the date lettering, stroke weight, 12 or 24 hour time, units and the weather location.
+The Essential and LCD faces each have a settings screen (open it from the Pebble phone app), built with [Clay](https://github.com/pebble-dev/clay). On aura-essential you choose what each of the three top complications shows, the colour of each block, and the separator colour. On aura-lcd you choose the layout, the theme, the day and night colours, the date lettering, stroke weight, 12 or 24 hour time, units and the weather location.
 
 Weather comes from [Open-Meteo](https://open-meteo.com), which needs no API key, so it stays free for anyone. The phone side (PebbleKit JS) fetches the current conditions for your GPS location, a city you search for, or a latitude and longitude you type in, and pushes them to the watch. The faces still work offline; the weather just reads empty until a reading arrives.
 
@@ -63,10 +63,9 @@ The Essential face is a homage to the original [**Essential**](https://apps.repe
 
 ## Fonts
 
-The Essential face draws its numbers in the Pebble system **LECO** font, and its weekday word in **LECO 1976 Regular** by Samuel Čarnoký (CarnokyType), the display face the system LECO is modelled on, which unlike the system font also carries letters. It is bundled and subset to the glyphs used under [`aura-essential/resources/fonts/`](aura-essential/resources/fonts). Unlike the other fonts it is not open-licensed: LECO 1976 Regular is offered free of charge on MyFonts under its Desktop and App licenses, which is how it is used here. The clock can also be set to **Atkinson Hyperlegible Next** (SIL OFL 1.1), a high-legibility face from the Braille Institute, bundled and subset the same way.
+The Essential face draws its numbers in the Pebble system **LECO** font, and its weekday word in **LECO 1976 Regular** by Samuel Čarnoký (CarnokyType), the display face the system LECO is modelled on, which unlike the system font also carries letters. It is bundled and subset to the glyphs used under [`aura-essential/resources/fonts/`](aura-essential/resources/fonts). Unlike the other fonts it is not open-licensed: LECO 1976 Regular is offered free of charge on MyFonts under its Desktop and App licenses, which is how it is used here.
 
 - LECO 1976 Regular, © Samuel Čarnoký / CarnokyType, free MyFonts Desktop + App license.
-- Atkinson Hyperlegible Next, © Braille Institute of America, SIL OFL 1.1.
 
 The LCD face draws its digits and its date lettering as polygons rather than from a font file. The digits come from the **7-Segment** font by Jan Bobrowski, by way of PT2-LCD221 by Kicou (MIT), and the 14-segment date letters are traced from **DSEG14 Classic Bold** by Keshikan. Its weather glyphs use the **Weather Icons** font by Erik Flowers. Licences and details are under [`aura-led-CGW-50/`](aura-led-CGW-50) (`THIRD_PARTY_NOTICES.md`).
 

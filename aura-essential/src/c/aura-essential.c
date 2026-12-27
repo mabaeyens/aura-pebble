@@ -7,7 +7,7 @@
 // numbers); the middle band holds a large clock; the bottom block is a clean
 // empty colour strip. Everything is configurable from the phone (Clay): each of
 // the three slots (steps / heart rate / battery / day of week / weather), the
-// three block colours, the clock font and the separator. Content colour (black
+// three block colours and the separator. Content colour (black
 // or white) is derived from each block's luminance so text always reads.
 // Weather arrives over AppMessage (Open-Meteo, no API key); the rest is
 // standalone.
@@ -44,7 +44,7 @@ static const uint32_t COLOR_HEX[10] = {
 #define PKEY_WX_OK     7
 #define PKEY_TOPCOLOR  10
 #define PKEY_BANDCOLOR 11
-#define PKEY_TIMEFONT  12
+// 12 held the clock font, removed: do not reuse it.
 #define PKEY_SEPCOLOR  13
 #define PKEY_BOTCOLOR  14
 #define PKEY_COMPCOLOR 15
@@ -65,7 +65,6 @@ static int  s_slot[3]  = { C_DAY, C_STEPS, C_BATTERY };  // default top row (Ess
 static int  s_top      = 0;   // top block colour index
 static int  s_band     = 7;   // time band colour index (white)
 static int  s_bot      = 0;   // bottom block colour index
-static int  s_font     = 0;   // time font index
 static int  s_sep      = 6;   // separator colour index (black); -1 = off
 static int  s_comp     = 7;   // complication fill colour index (white)
 static int  s_timecol  = -1;  // time digit colour index; -1 = auto by band luminance
@@ -77,8 +76,6 @@ static bool s_wx_ok    = false;
 static GFont s_f_num;     // numeric complication labels, LECO (segmented)
 static GFont s_f_date;    // larger LECO for the date inside the calendar
 static GFont s_f_day;     // weekday word, bundled LECO 1976 (letters + numbers)
-static GFont s_f_atkinson;      // bundled Atkinson Hyperlegible Next, time font option
-static GFont s_f_atkinson_num;  // same face, sized for the complication labels
 static GBitmap *s_shoe_bmp;  // the Essential shoe icon, extracted bit-by-bit
 
 static GColor palette(int i) {
@@ -90,37 +87,6 @@ static GColor palette(int i) {
 static GColor content_on(GColor bg) {
   int lum = bg.r * 2 + bg.g * 3 + bg.b;   // 0..18, green weighted
   return (lum >= 9) ? GColorBlack : GColorWhite;
-}
-
-// Complication labels follow the chosen time font's face for numerals: LECO
-// (segmented) for every font choice except Atkinson, which uses its own bundled
-// digits so the whole face reads in one consistent typeface.
-static GFont num_font(void) {
-  return (s_font == 4) ? s_f_atkinson_num : s_f_num;
-}
-
-static GFont time_font(void) {
-  switch (s_font) {
-    case 1:  return fonts_get_system_font(FONT_KEY_ROBOTO_BOLD_SUBSET_49);
-    case 2:  return fonts_get_system_font(FONT_KEY_BITHAM_42_BOLD);
-    case 3:  return fonts_get_system_font(FONT_KEY_GOTHIC_28_BOLD);
-    case 4:  return s_f_atkinson;
-    default: return fonts_get_system_font(FONT_KEY_LECO_60_NUMBERS_AM_PM);   // emery-only face
-  }
-}
-
-// Each font's line box pads the digits asymmetrically (leading above the ink),
-// so centring by the measured content height leaves the digits sitting low.
-// These offsets pull the ink back to the true vertical centre; LECO 60 was
-// measured 9px low on emery, the others are near-centred.
-static int time_voffset(void) {
-  switch (s_font) {
-    case 1:  return -3;   // Roboto 49
-    case 2:  return -2;   // Bitham 42
-    case 3:  return  0;   // Gothic 28
-    case 4:  return -10;  // Atkinson Hyperlegible Next 60: measured against emery
-    default: return -9;   // LECO
-  }
 }
 
 static void upcase(char *s) {
@@ -164,14 +130,23 @@ static int wx_category(int code) {
 
 static void icon_heart(GContext *ctx, int cx, int cy, GColor col) {
   graphics_context_set_fill_color(ctx, col);
-  graphics_fill_circle(ctx, GPoint(cx - 12, cy - 8), 13);
-  graphics_fill_circle(ctx, GPoint(cx + 12, cy - 8), 13);
-  GPoint tri[3] = { { cx - 23, cy - 1 }, { cx + 23, cy - 1 }, { cx, cy + 25 } };
+  graphics_fill_circle(ctx, GPoint(cx - 10, cy - 7), 11);
+  graphics_fill_circle(ctx, GPoint(cx + 10, cy - 7), 11);
+  graphics_fill_rect(ctx, GRect(cx - 4, cy - 6, 9, 7), 0, GCornerNone);
+  GPoint tri[3] = { { cx - 19, cy - 1 }, { cx + 19, cy - 1 }, { cx, cy + 19 } };
   GPathInfo info = { .num_points = 3, .points = tri };
   GPath *p = gpath_create(&info);
   if (!p) return;   // out of heap: skip the point, the two circles still draw
   gpath_draw_filled(ctx, p);
   gpath_destroy(p);
+}
+
+// The charge level inside the battery: fills from the bottom, empties toward it.
+static void battery_level(GContext *ctx, int cx, int cy, GColor col, int pct) {
+  int inner = 38 - 9;
+  int fill = inner * pct / 100;
+  graphics_context_set_fill_color(ctx, col);
+  graphics_fill_rect(ctx, GRect(cx - 9, cy - 12 + (inner - fill), 19, fill), 0, GCornerNone);
 }
 
 // A vertical battery, filled from the bottom by pct.
@@ -185,10 +160,7 @@ static void icon_battery(GContext *ctx, int cx, int cy, GColor col, int pct) {
   graphics_context_set_stroke_color(ctx, col);
   graphics_context_set_stroke_width(ctx, 3);
   graphics_draw_rect(ctx, body);
-  int inner = h - 9;
-  int fill = inner * pct / 100;   // charge level: fills from the bottom, empties toward it
-  graphics_fill_rect(ctx, GRect(body.origin.x + 5, body.origin.y + 5 + (inner - fill), w - 9, fill),
-                     0, GCornerNone);
+  battery_level(ctx, cx, cy, col, pct);
 }
 
 // The white calendar body only; the black outline comes from the draw_comp
@@ -206,8 +178,8 @@ static void calendar_detail(GContext *ctx, int cx, int cy, int mday) {
   graphics_fill_rect(ctx, GRect(cx + 7,  cy - 23, 6, 14), 2, GCornersTop);
   char d[3];
   snprintf(d, sizeof(d), "%d", mday);
-  graphics_context_set_text_color(ctx, GColorBlack);
-  GFont df = (s_font == 4) ? s_f_atkinson_num : s_f_date;   // calendar digit matches the chosen time face
+  graphics_context_set_text_color(ctx, content_on(palette(s_comp)));   // stays readable on a dark calendar
+  GFont df = s_f_date;
   // Vertically centre the date in the readable white area. The body runs
   // cy-13..cy+25; the tabs cover the very top, so the visible white centres a
   // little below the body midpoint. Measure the glyph and place its box so the
@@ -296,8 +268,9 @@ static void icon_weather(GContext *ctx, int cx, int cy, GColor col, int code, bo
     case WX_STORM: {
       wx_cloud(ctx, cx, cy - 6, col);
       graphics_context_set_fill_color(ctx, col);
-      GPoint bolt[4] = { { cx + 3, cy + 9 }, { cx - 8, cy + 23 }, { cx + 1, cy + 23 }, { cx - 5, cy + 35 } };
-      GPathInfo info = { .num_points = 4, .points = bolt };
+      GPoint bolt[6] = { { cx - 1, cy + 6 }, { cx - 9, cy + 20 }, { cx - 1, cy + 20 },
+                         { cx - 6, cy + 31 }, { cx + 9, cy + 15 }, { cx + 2, cy + 15 } };
+      GPathInfo info = { .num_points = 6, .points = bolt };
       GPath *p = gpath_create(&info);
       if (p) {
         gpath_draw_filled(ctx, p);
@@ -325,55 +298,84 @@ static void render_icon(GContext *ctx, int type, int cx, int dx, int dy, GColor 
   }
 }
 
-// Draw one complication's LABEL, centred under the icon. Flat, no outline, like
-// the original Essential where the labels are plain white text.
-static void render_label(GContext *ctx, int type, int cx, int cell_w, GColor col) {
-  char label[12] = "";
-  GFont f = num_font();   // LECO segmented digits, or Atkinson's own if that's the time font
+// The label under an icon, and the font it uses. Empty when there is nothing to show.
+static GFont comp_label(int type, char *label, size_t n) {
+  label[0] = '\0';
   switch (type) {
     case C_STEPS: {
       int s = today_steps();
       int th = s / 1000;
-      if (s >= 1000 && th < 10) snprintf(label, sizeof(label), "%d,%02d", th, (s % 1000) / 10);   // 3,88
-      else if (s >= 1000) snprintf(label, sizeof(label), "%d,%d", th, (s % 1000) / 100);           // 10,1 (2-digit thousands: 1 decimal keeps it to 3 sig figs)
-      else if (s >= 0) snprintf(label, sizeof(label), "%d", s);
+      if (s >= 1000 && th < 10) snprintf(label, n, "%d,%02d", th, (s % 1000) / 10);   // 3,88
+      else if (s >= 1000) snprintf(label, n, "%d,%d", th, (s % 1000) / 100);           // 10,1 (2-digit thousands: 1 decimal keeps it to 3 sig figs)
+      else if (s >= 0) snprintf(label, n, "%d", s);
       break;
     }
     case C_HEART: {
       int hr = current_hr();
-      if (hr > 0) snprintf(label, sizeof(label), "%d", hr);
+      if (hr > 0) snprintf(label, n, "%d", hr);
       break;
     }
     case C_BATTERY: {
       BatteryChargeState b = battery_state_service_peek();
-      snprintf(label, sizeof(label), "%d", b.charge_percent);   // LECO has no '%'
+      snprintf(label, n, "%d", b.charge_percent);   // LECO has no '%'
       break;
     }
     case C_DAY: {
       time_t now = time(NULL);
       struct tm *t = localtime(&now);
-      strftime(label, sizeof(label), "%a", t);
+      strftime(label, n, "%a", t);
       upcase(label);
-      f = (s_font == 4) ? s_f_atkinson_num : s_f_day;   // weekday word matches the chosen time face
-      break;
+      return s_f_day;
     }
-    case C_WEATHER: {
-      if (s_wx_ok) snprintf(label, sizeof(label), "%d", s_wx_temp);   // LECO has no degree
+    case C_WEATHER:
+      if (s_wx_ok) snprintf(label, n, "%d", s_wx_temp);   // LECO has no degree
+      else snprintf(label, n, "--");                      // no data, so the cloud isn't read as overcast
       break;
-    }
-    default: return;
   }
-  if (!label[0]) return;   // nothing to show (e.g. no health/weather data)
-  graphics_context_set_text_color(ctx, col);
-  graphics_draw_text(ctx, label, f, GRect(cx - cell_w / 2, LABEL_Y, cell_w, 32),
-                     GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+  return s_f_num;
+}
+
+// Both fonts pad their glyphs unevenly (a few pixels, measured on emery). Spacing and
+// centring use the visible ink, so these are taken off the text box's width.
+static void label_bearings(int type, const char *label, int *left, int *right) {
+  size_t len = strlen(label);
+  if (!len) { *left = *right = 0; return; }
+  char first = label[0], last = label[len - 1];
+  if (type == C_DAY) {
+    *left  = first == 'W' ? 0 : first == 'T' ? 1 : 2;
+    *right = last == 'T' ? 1 : 2;
+  } else {
+    *left  = (first == '1' || first == '7') ? 1 : 2;
+    *right = last == '-' ? 2 : 1;
+  }
+}
+
+// Outlined width of each icon, used to space the row.
+static int icon_width(int type) {
+  switch (type) {
+    case C_STEPS:   return 54;
+    case C_HEART:   return 49;
+    case C_BATTERY: return 36;
+    case C_DAY:     return 47;
+    case C_WEATHER: {
+      int cat = s_wx_ok ? wx_category(s_wx_code) : WX_CLOUD;
+      return cat == WX_PARTLY ? 60 : cat == WX_CLEAR ? 53 : 49;
+    }
+    default: return 0;
+  }
+}
+
+// White labels vanish on the light blocks (yellow, white, light grey): draw them black there.
+static GColor label_color(void) {
+  bool light_top  = s_top == 3 || s_top == 7 || s_top == 9;
+  bool light_comp = s_comp == 3 || s_comp == 7 || s_comp == 9;
+  return (light_top && light_comp) ? GColorBlack : palette(s_comp);
 }
 
 // The icon gets a thick, rounded black outline (a ~3px halo) so it reads on any
 // coloured top block; the fill goes on top. The label is drawn flat underneath,
 // no outline, in the complication colour (white by default).
-static void draw_comp(GContext *ctx, int type, int cx, int cell_w) {
-  if (type == C_NONE) return;
+static void draw_comp(GContext *ctx, int type, int cx) {
   if (type == C_STEPS && s_shoe_bmp) {
     // The shoe is a bit-by-bit bitmap copy of the original Essential icon; it
     // already carries its own black outline, so it needs no vector halo.
@@ -396,8 +398,11 @@ static void draw_comp(GContext *ctx, int type, int cx, int cell_w) {
       struct tm *t = localtime(&now);
       calendar_detail(ctx, cx, ICON_CY, t->tm_mday);    // black tabs + day number
     }
+    if (type == C_BATTERY && s_comp == 6) {   // black on a black outline: show the level in white
+      int pct = battery_state_service_peek().charge_percent;
+      battery_level(ctx, cx, ICON_CY, GColorWhite, pct > 100 ? 100 : pct);
+    }
   }
-  render_label(ctx, type, cx, cell_w, palette(s_comp)); // flat label, no outline
 }
 
 static time_t s_last_draw;   // when the face was last painted, for throttling health redraws
@@ -420,13 +425,36 @@ static void face_update_proc(Layer *layer, GContext *ctx) {
   // Top block: solid colour + three complications.
   graphics_context_set_fill_color(ctx, top_bg);
   graphics_fill_rect(ctx, GRect(0, 0, w, band_y), 0, GCornerNone);
-  int cw = w / 3;   // cell width, for label wrapping
+  // Each filled slot is as wide as its icon or its label's ink, whichever is wider. The
+  // space left over is shared so that both outer margins are the same, and a slot set
+  // to Nothing gives its room to the others.
+  char label[3][12];
+  GFont font[3];
+  int width[3] = { 0, 0, 0 }, ink[3], text_w[3], left[3], used = 0, filled = 0;
   for (int i = 0; i < 3; i++) {
-    // Evenly distributed centres (w/6, w/2, 5w/6), rounded so the left and
-    // right edge margins stay equal. Plain cw/2 + i*cw truncated w/3 and dumped
-    // the ~2px remainder onto the right edge, shifting the whole group left.
-    int cx = (w * (2 * i + 1) + 3) / 6;
-    draw_comp(ctx, s_slot[i], cx, cw);
+    if (s_slot[i] <= C_NONE || s_slot[i] > C_WEATHER) continue;
+    font[i] = comp_label(s_slot[i], label[i], sizeof(label[i]));
+    text_w[i] = graphics_text_layout_get_content_size(
+        label[i], font[i], GRect(0, 0, w, 40), GTextOverflowModeFill, GTextAlignmentLeft).w;
+    int right;
+    label_bearings(s_slot[i], label[i], &left[i], &right);
+    ink[i] = text_w[i] - left[i] - right;
+    int icon_w = icon_width(s_slot[i]);
+    width[i] = ink[i] > icon_w ? ink[i] : icon_w;
+    used += width[i];
+    filled++;
+  }
+  int spare = w - used, margin = spare / (filled + 1), x = margin, n = 0;
+  for (int i = 0; i < 3; i++) {
+    if (!width[i]) continue;
+    int at = x + (filled > 1 ? (spare - 2 * margin) * n / (filled - 1) : 0);
+    n++;
+    x += width[i];
+    draw_comp(ctx, s_slot[i], at + width[i] / 2);
+    graphics_context_set_text_color(ctx, label_color());
+    graphics_draw_text(ctx, label[i], font[i],
+                       GRect(at + (width[i] - ink[i]) / 2 - left[i], LABEL_Y, text_w[i] + 2, 32),
+                       GTextOverflowModeFill, GTextAlignmentLeft, NULL);
   }
 
   // Middle time band.
@@ -454,10 +482,10 @@ static void face_update_proc(Layer *layer, GContext *ctx) {
     int h12 = t->tm_hour % 12; if (h12 == 0) h12 = 12;
     snprintf(tbuf, sizeof(tbuf), "%d:%02d", h12, t->tm_min);
   }
-  GFont tf = time_font();
+  GFont tf = fonts_get_system_font(FONT_KEY_LECO_60_NUMBERS_AM_PM);   // emery-only face
   GRect band = GRect(0, band_y, w, band_h);
   GSize sz = graphics_text_layout_get_content_size(tbuf, tf, band, GTextOverflowModeFill, GTextAlignmentCenter);
-  int ty = band_y + (band_h - sz.h) / 2 + time_voffset();
+  int ty = band_y + (band_h - sz.h) / 2 - 9;   // LECO 60 sits 9px low in its line box
   graphics_context_set_text_color(ctx, band_fg);
   graphics_draw_text(ctx, tbuf, tf, GRect(0, ty, w, sz.h + 8),
                      GTextOverflowModeFill, GTextAlignmentCenter, NULL);
@@ -478,7 +506,6 @@ static void inbox_received_handler(DictionaryIterator *iter, void *context) {
   if ((tp = dict_find(iter, MESSAGE_KEY_TOPCOLOR)))  { s_top  = tuple_int(tp); persist_write_int(PKEY_TOPCOLOR, s_top); }
   if ((tp = dict_find(iter, MESSAGE_KEY_BANDCOLOR))) { s_band = tuple_int(tp); persist_write_int(PKEY_BANDCOLOR, s_band); }
   if ((tp = dict_find(iter, MESSAGE_KEY_BOTCOLOR)))  { s_bot  = tuple_int(tp); persist_write_int(PKEY_BOTCOLOR, s_bot); }
-  if ((tp = dict_find(iter, MESSAGE_KEY_TIMEFONT)))  { s_font = tuple_int(tp); persist_write_int(PKEY_TIMEFONT, s_font); }
   if ((tp = dict_find(iter, MESSAGE_KEY_SEPCOLOR)))  { s_sep  = tuple_int(tp); persist_write_int(PKEY_SEPCOLOR, s_sep); }
   if ((tp = dict_find(iter, MESSAGE_KEY_COMPCOLOR))) { s_comp    = tuple_int(tp); persist_write_int(PKEY_COMPCOLOR, s_comp); }
   if ((tp = dict_find(iter, MESSAGE_KEY_TIMECOLOR))) { s_timecol = tuple_int(tp); persist_write_int(PKEY_TIMECOLOR, s_timecol); }
@@ -496,7 +523,6 @@ static void load_settings(void) {
   if (persist_exists(PKEY_TOPCOLOR))  s_top     = persist_read_int(PKEY_TOPCOLOR);
   if (persist_exists(PKEY_BANDCOLOR)) s_band    = persist_read_int(PKEY_BANDCOLOR);
   if (persist_exists(PKEY_BOTCOLOR))  s_bot     = persist_read_int(PKEY_BOTCOLOR);
-  if (persist_exists(PKEY_TIMEFONT))  s_font    = persist_read_int(PKEY_TIMEFONT);
   if (persist_exists(PKEY_SEPCOLOR))  s_sep     = persist_read_int(PKEY_SEPCOLOR);
   if (persist_exists(PKEY_COMPCOLOR)) s_comp    = persist_read_int(PKEY_COMPCOLOR);
   if (persist_exists(PKEY_TIMECOLOR)) s_timecol = persist_read_int(PKEY_TIMECOLOR);
@@ -558,8 +584,6 @@ static void init(void) {
   s_f_num  = fonts_get_system_font(FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM);
   s_f_date = fonts_get_system_font(FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM);
   s_f_day  = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_LECO_28));
-  s_f_atkinson = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_ATKINSON_60));
-  s_f_atkinson_num = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_ATKINSON_26));
   s_shoe_bmp = gbitmap_create_with_resource(RESOURCE_ID_IMG_SHOE);
 
   load_settings();
@@ -590,8 +614,6 @@ static void deinit(void) {
 #endif
   if (s_shoe_bmp) gbitmap_destroy(s_shoe_bmp);
   if (s_f_day) fonts_unload_custom_font(s_f_day);
-  if (s_f_atkinson) fonts_unload_custom_font(s_f_atkinson);
-  if (s_f_atkinson_num) fonts_unload_custom_font(s_f_atkinson_num);
   window_destroy(s_window);
 }
 
