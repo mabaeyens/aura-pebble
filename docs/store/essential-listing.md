@@ -1,3 +1,13 @@
+## What is new in 1.8.0
+
+A cleaner top block: the three complications are spaced evenly with equal margins, and an empty slot gives its room to the others. The heart is smaller, the storm icon is redrawn, and labels turn black on light colours so they stay readable.
+
+The clock is now always LECO. The font setting and Atkinson Hyperlegible Next are gone.
+
+The settings page has a live preview, folds into sections and only shows what applies.
+
+Your phone's location is rounded to two decimals (about 1 km) before it is sent for the forecast, and weather is only requested while a slot shows it.
+
 ## What is new in 1.7.0
 
 - Rebuilt with the current Pebble SDK, so the face now declares the permissions it uses and the Pebble app asks you to approve them: Internet to Open-Meteo for the forecast (required) and for city search in the settings (optional), Location for the weather where you are (optional, pick a city in the settings instead), and Health for the steps and heart rate complications (optional, read on the watch and never sent anywhere).
