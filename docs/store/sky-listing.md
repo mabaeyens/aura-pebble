@@ -33,6 +33,10 @@ The last forecast is kept on the watch, so the sky is there the moment you open 
 
 Free and open source. Pebble Time 2 only.
 
+## What is new in 1.1.2
+
+A new forecast is now drawn once when it arrives, not on every message, which saves battery.
+
 ## What is new in 1.1.1
 
 Your phone's location is now rounded to two decimals (about 1 km) before it is sent for the forecast. The weather is the same and less is shared.

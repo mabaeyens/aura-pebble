@@ -250,8 +250,7 @@ static void inbox_received(DictionaryIterator *iter, void *context) {
       if ((tp = dict_find(iter, MESSAGE_KEY_H_CODE))) g_wx.hours[i].code = tp->value->int32;
       if ((tp = dict_find(iter, MESSAGE_KEY_H_POP)))  g_wx.hours[i].pop  = tp->value->int32;
     }
-    if (s_cb) s_cb();
-    return;
+    return;                                    // drawn once the last daily frame lands
   }
   if ((t = dict_find(iter, MESSAGE_KEY_D_IDX))) {
     int i = t->value->int32;
@@ -261,8 +260,11 @@ static void inbox_received(DictionaryIterator *iter, void *context) {
       if ((tp = dict_find(iter, MESSAGE_KEY_D_CODE))) g_wx.days[i].code = tp->value->int32;
       if ((tp = dict_find(iter, MESSAGE_KEY_D_POP)))  g_wx.days[i].pop  = tp->value->int32;
     }
-    if (i == DAYS_N - 1) persist_write_data(PKEY_WEATHER, &g_wx, sizeof(g_wx));
-    if (s_cb) s_cb();
+    // The last daily frame completes a forecast: store it and draw it.
+    if (i == DAYS_N - 1) {
+      persist_write_data(PKEY_WEATHER, &g_wx, sizeof(g_wx));
+      if (s_cb) s_cb();
+    }
     return;
   }
 }

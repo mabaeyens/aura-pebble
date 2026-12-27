@@ -2,6 +2,8 @@
 
 ## Done
 
+- 2026-12-27 Published Aura LCD 1.10.2, Aura Essential 1.8.1, Aura Sky 1.1.2 and Aura Pixel 1.5.0: battery changes after an audit against the Pebble docs (fewer weather fetches and a watch fallback, Essential repaint and weather handling, one redraw per Sky forecast). Cityscape needed none.
+- 2026-12-27 Essential 1.6.0 battery confirmed on the dashboard (34 watches, data 2026-11-23 to 2026-12-07): 0.13% CPU, 21 µA, +20 µA over TicToc, rated negligible, down from +122 µA in 1.5.0. A bitmap cache of the top block is not worth its complexity.
 - 2026-12-27 All five Pebble apps now round the phone's position to two decimals in their store releases (decided yes for Essential, Sky and Cityscape), and the askmira.es privacy pages and `aura-apps/PRIVACY.md` say so.
 - 2026-12-27 Aura Pixel is public on the appstore and on GitHub (its own repo, `mabaeyens/aura-pixel`), linked from the README and askmira.es. Essential, LCD and Pixel now share one settings page pattern: folding sections, only what applies, credits.
 - 2026-12-27 `scripts/sync-cloudpebble.sh` no longer stops on a face that already targets only emery, and always removes its temporary worktree.
@@ -76,12 +78,14 @@
 
 ## Pending
 
+- Aura Sky single forecast redraw, released without a watch check: check on the watch that SELECT refreshes the current conditions, hourly and daily pages.
+- Aura Essential battery changes, released without a watch check: check the partly cloudy outline, the 5 to 30 second health modes, weather after a restart and after a settings save, and that a failed fetch keeps the last reading.
+- Aura LCD weather fallback and restart skip, released without a watch check: check on the watch that weather shows after a reinstall, updates after a settings save and is not refetched on every return to the face.
 - Real-watch check of today's releases: Essential 1.8.0 (spacing, smaller heart, storm icon, black labels on light colours), the new settings pages of Essential 1.8.0 and LCD 1.10.1 in the phone app, and the forecast in Sky and Cityscape 1.1.1.
 - Sky and Cityscape: bring their settings pages, temperature colours and small-text legibility in line with the faces, keeping their scenes.
 - Website: decide whether Essential and LCD should have a source link on the askmira.es Pebble page, as Sky, Cityscape and Pixel do.
 - Aura LCD listing description in the dashboard (`pebble publish` cannot edit it): say four layouts, not three, and mention the separator lines, the Aura theme and the settings preview. This also covers the screenshot part of the 1.8.0 dashboard item below, since 1.9.0 and 1.10.0 replaced the shots from the CLI.
 - Real-watch check of Aura LCD 1.10.0: the settings preview in the phone app, the separator toggle, the rain, snow and storm icons, three-digit temperatures, and how the Aura day colours read (olive to brown at mild temperatures).
-- Essential battery: read the dashboard again about 2026-12-05, once 1.6.0 has been out two weeks, and compare with 1.5.0 (default mode 0.65% CPU, 73 µA, -16%; second mode 3.42% CPU, -50%). If the default stays well above LCD (0.07% CPU, 10 µA), split the face into a top layer that repaints only when steps, battery or weather change and a time layer that repaints each minute.
 - Real-watch check of Aura LCD 1.7.0 (Timeline dot-matrix dates with the brighter 5x7 dots and the 7-segment temperatures, Stack sun-line toggle). The permission prompt appeared on the watch's phone and was accepted. Timeline keeps its 2 px grid and the icon left of the temperature, so its bold dots stay smaller than Quiet's 3 px; a Quiet-sized date with the weather as a top-right column was tried and rejected.
 - Aura LCD 1.8.0 on the dashboard by hand: replace the listing screenshots with the five in `docs/store/lcd-1.8.0-upload/` (delete the GIF that `pebble publish` uploaded and the old shots), paste the four-layout description from `docs/store/cgw50-listing.md`, and add the changelog. `pebble publish` only replaces screenshots as part of a new release.
 - Real-watch check of Aura LCD 1.8.0 Solar: the Bluetooth-off and low-battery icons, the Style option on the settings page, the 12 hour and Fahrenheit layout. The separator toggle was already confirmed on the watch.
