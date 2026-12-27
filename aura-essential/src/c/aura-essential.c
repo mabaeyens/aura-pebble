@@ -83,6 +83,7 @@ static bool weather_ok(void) {
 
 static GFont s_f_num;     // numeric complication labels, LECO (segmented)
 static GFont s_f_date;    // larger LECO for the date inside the calendar
+static GFont s_f_time;    // the clock, bundled LECO 1976: the system LECO stops at 60
 static GFont s_f_day;     // weekday word, bundled LECO 1976 (letters + numbers)
 static GBitmap *s_shoe_bmp;  // the Essential shoe icon, extracted bit-by-bit
 
@@ -494,10 +495,10 @@ static void face_update_proc(Layer *layer, GContext *ctx) {
     int h12 = t->tm_hour % 12; if (h12 == 0) h12 = 12;
     snprintf(tbuf, sizeof(tbuf), "%d:%02d", h12, t->tm_min);
   }
-  GFont tf = fonts_get_system_font(FONT_KEY_LECO_60_NUMBERS_AM_PM);   // emery-only face
+  GFont tf = s_f_time;
   GRect band = GRect(0, band_y, w, band_h);
   GSize sz = graphics_text_layout_get_content_size(tbuf, tf, band, GTextOverflowModeFill, GTextAlignmentCenter);
-  int ty = band_y + (band_h - sz.h) / 2 - 9;   // LECO 60 sits 9px low in its line box
+  int ty = band_y + (band_h - sz.h) / 2 - 10;   // equal ink above and below, measured on emery
   graphics_context_set_text_color(ctx, band_fg);
   graphics_draw_text(ctx, tbuf, tf, GRect(0, ty, w, sz.h + 8),
                      GTextOverflowModeFill, GTextAlignmentCenter, NULL);
@@ -636,6 +637,7 @@ static void init(void) {
   s_f_num  = fonts_get_system_font(FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM);
   s_f_date = fonts_get_system_font(FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM);
   s_f_day  = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_LECO_28));
+  s_f_time = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_LECO_TIME_68));
   s_shoe_bmp = gbitmap_create_with_resource(RESOURCE_ID_IMG_SHOE);
 
   load_settings();
@@ -669,6 +671,7 @@ static void deinit(void) {
 #endif
   if (s_shoe_bmp) gbitmap_destroy(s_shoe_bmp);
   if (s_f_day) fonts_unload_custom_font(s_f_day);
+  if (s_f_time) fonts_unload_custom_font(s_f_time);
   window_destroy(s_window);
 }
 

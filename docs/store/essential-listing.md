@@ -1,3 +1,7 @@
+## What is new in 1.8.2
+
+A bigger clock. The digits are about 15% taller and fill the white band, with the same space on every side.
+
 ## What is new in 1.8.1
 
 A little easier on the battery. A failed weather update keeps the last reading (for up to 6 hours) instead of showing dashes, weather is not fetched again every time you return to the face, and the watch asks the phone for it when its data gets old.

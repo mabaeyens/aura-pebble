@@ -1,7 +1,7 @@
 {
   "name": "aura-essential",
   "author": "Miguel Angel Baeyens",
-  "version": "1.8.1",
+  "version": "1.8.2",
   "keywords": [
     "pebble-app"
   ],
@@ -91,6 +91,12 @@
           "name": "FONT_LECO_28",
           "file": "fonts/LECO1976-Regular.otf",
           "characterRegex": "[A-Z0-9]"
+        },
+        {
+          "type": "font",
+          "name": "FONT_LECO_TIME_68",
+          "file": "fonts/LECO1976-Regular.otf",
+          "characterRegex": "[0-9:]"
         },
         {
           "type": "bitmap",
