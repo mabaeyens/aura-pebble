@@ -2,7 +2,8 @@
 
 ## Done
 
-- 2026-12-27 Published Aura Essential 1.8.2: bigger clock (digits 48 px, was 42, bundled LECO 1976) and new store screenshots. Real-watch check still to do. The store banner was not redrawn.
+- 2026-12-27 Researched the Round 2 screen and drafted Essential, LCD Quiet and Pixel Board on it; notes, patch script and render in `docs/round2/`.
+- 2026-12-27 Published Aura Essential 1.8.2: bigger clock (digits 48 px, was 42, bundled LECO 1976) and new store screenshots. Real-watch check still to do. Store banner redrawn from the new screenshots and committed with its script; not uploaded to the listing.
 - 2026-12-27 Rescored the design rules blind on the current screenshots: Pixel 78, Essential 76, LCD 74. Drafted an article about building Pixel with AI; not published.
 - 2026-12-27 Published Aura LCD 1.10.2, Aura Essential 1.8.1, Aura Sky 1.1.2 and Aura Pixel 1.5.0: battery changes after an audit against the Pebble docs (fewer weather fetches and a watch fallback, Essential repaint and weather handling, one redraw per Sky forecast). Cityscape needed none.
 - 2026-12-27 Essential 1.6.0 battery confirmed on the dashboard (34 watches, data 2026-11-23 to 2026-12-07): 0.13% CPU, 21 µA, +20 µA over TicToc, rated negligible, down from +122 µA in 1.5.0. A bitmap cache of the top block is not worth its complexity.
@@ -80,6 +81,8 @@
 
 ## Pending
 
+- **Next, and the only focus: the Round 2 design** (`docs/round2/README.md`). Circular layouts for Essential, LCD and Pixel, `@rebble/clay` with the settings pages tried, then Sky and Cityscape.
+- Essential 1.8.2: check the bigger clock on the real Time 2.
 - Article about building with AI: needs one spine and fewer images, then a Spanish version. Draft in `linkedin-content/posts/pebble-design-rules/`, page uncommitted in `mira-web`. The argument about trusting AI answers on company data is a separate post.
 - Aura Sky single forecast redraw, released without a watch check: check on the watch that SELECT refreshes the current conditions, hourly and daily pages.
 - Aura Essential battery changes, released without a watch check: check the partly cloudy outline, the 5 to 30 second health modes, weather after a restart and after a settings save, and that a failed fetch keeps the last reading.
