@@ -1,3 +1,9 @@
+## What is new in 1.9.1
+
+The weekday is now the same size as the numbers next to it.
+
+With the weather source set to Same as the Weather app, a city you pick is no longer ignored when your first Weather app location is your current position: the weather is for that city.
+
 ## What is new in 1.9.0
 
 New symbols, redrawn with smooth edges, and the date now sits exactly in the middle of the calendar.

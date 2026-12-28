@@ -33,7 +33,7 @@ set `pebble.watchapp.watchface` to `true` in `package.json`.
 
 ## Same as the Weather app
 
-In the weather settings, Source can be set to Same as the Weather app: the temperature, sky and readings then come from the weather provider set on the watch (such as [Aura AEMET](https://apps.repebble.com/bd45eabbb9874367905eaed4)) for your first weather location. Open-Meteo is asked about that same place for what the provider does not have. If the provider has nothing for it, Open-Meteo is used with the face's own location.
+In the weather settings, Source can be set to Same as the Weather app: the temperature, sky and readings then come from the weather provider set on the watch (such as [Aura AEMET](https://apps.repebble.com/bd45eabbb9874367905eaed4)) for your first weather location. Open-Meteo is asked about that same place for what the provider does not have. If the provider has nothing for it, Open-Meteo is used with the face's own location. If that first location is your current position and you have picked a city in the settings, the city wins and Open-Meteo is used.
 
 ## Privacy
 

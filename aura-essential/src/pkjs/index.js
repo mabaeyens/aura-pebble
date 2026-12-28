@@ -79,12 +79,13 @@ function getJson(url, done, failed) {
 function withPlace(phone, done, failed) {
   var s = settings(), place = phone && phone.place;
   var lat = parseFloat(s.LAT), lon = parseFloat(s.LON);
-  var use = function (a, b) { done(Number(a).toFixed(2), Number(b).toFixed(2)); };
+  var use = function (a, b, from) { done(Number(a).toFixed(2), Number(b).toFixed(2), from === undefined ? phone : from); };
   // USE_GPS defaults on when unset. Off means use the searched city / manual
   // coordinates, which the typeahead fills into LAT/LON (CITY is display only).
   var useGps = (s.USE_GPS === undefined) ? true : s.USE_GPS;
   if (place && !place.current) { use(place.lat, place.lon); return; }
-  if (!place && !useGps && !isNaN(lat) && !isNaN(lon)) { use(lat, lon); return; }
+  // A picked city wins over the phone's position, and over a reading for that position.
+  if ((!place || place.current) && !useGps && !isNaN(lat) && !isNaN(lon)) { use(lat, lon, null); return; }
   navigator.geolocation.getCurrentPosition(        // else the phone's GPS
     function (pos) { use(pos.coords.latitude, pos.coords.longitude); },
     failed,
@@ -125,9 +126,9 @@ function openMeteo(phone) {
   if (shows(s, UV)) { fields.push('uv_index'); }
   if (shows(s, WIND)) { fields.push('wind_speed_10m', 'wind_direction_10m'); }
   if (shows(s, GUSTS)) { fields.push('wind_gusts_10m'); }
-  withPlace(phone, function (lat, lon) {
+  withPlace(phone, function (lat, lon, from) {
     forecast(lat, lon, fields, function (c) {
-      phoneWeather.overlay({ current: c, daily: {} }, phone, [], !!s.UNITS, 0);
+      phoneWeather.overlay({ current: c, daily: {} }, from, [], !!s.UNITS, 0);
       airQuality(lat, lon, function (aqi) {
         send({
           temp: c.temperature_2m, code: c.weather_code, rain: c.precipitation_probability,

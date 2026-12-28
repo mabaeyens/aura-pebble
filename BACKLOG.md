@@ -2,6 +2,7 @@
 
 ## Done
 
+- [2026-12-28] Published Essential 1.9.1: weekday at the same size as the numbers, a picked city kept with Same as the Weather app, new screenshots. The banner needs uploading on the dashboard.
 - [2026-12-28] Published Pixel 1.7.0, after Essential 1.9.0 and LCD 1.12.0.
 - [2026-12-28] Published LCD 1.12.0: Same as the Weather app as a weather source, and fresh settings preview captures.
 - [2026-12-28] Published Essential 1.9.0 (new symbols, rain, UV, air quality, wind and gust readings, phone readings, Same as the Weather app) with new store screenshots.
