@@ -74,15 +74,17 @@ function getJson(url, done, failed) {
   xhr.send();
 }
 
-// Calls done with the place to use, rounded to about 1 km so that no more is shared.
-function withPlace(done, failed) {
-  var s = settings();
+// Calls done with the place to use, rounded to about 1 km so that no more is shared. The
+// provider's location comes first; without one, the face's own setting.
+function withPlace(phone, done, failed) {
+  var s = settings(), place = phone && phone.place;
   var lat = parseFloat(s.LAT), lon = parseFloat(s.LON);
   var use = function (a, b) { done(Number(a).toFixed(2), Number(b).toFixed(2)); };
   // USE_GPS defaults on when unset. Off means use the searched city / manual
   // coordinates, which the typeahead fills into LAT/LON (CITY is display only).
   var useGps = (s.USE_GPS === undefined) ? true : s.USE_GPS;
-  if (!useGps && !isNaN(lat) && !isNaN(lon)) { use(lat, lon); return; }
+  if (place && !place.current) { use(place.lat, place.lon); return; }
+  if (!place && !useGps && !isNaN(lat) && !isNaN(lon)) { use(lat, lon); return; }
   navigator.geolocation.getCurrentPosition(        // else the phone's GPS
     function (pos) { use(pos.coords.latitude, pos.coords.longitude); },
     failed,
@@ -114,15 +116,18 @@ function forecast(lat, lon, fields, done, failed) {
     function (d) { if (d.current) { done(d.current); } else { failed(); } }, failed);
 }
 
-function openMeteo() {
+// phone: the provider's reading for its first weather location, or null. It goes over
+// Open-Meteo's answer for the same place, which also has the gusts and the air quality.
+function openMeteo(phone) {
   var s = settings();
   var fields = ['temperature_2m', 'weather_code'];
   if (shows(s, RAIN)) { fields.push('precipitation_probability'); }
   if (shows(s, UV)) { fields.push('uv_index'); }
   if (shows(s, WIND)) { fields.push('wind_speed_10m', 'wind_direction_10m'); }
   if (shows(s, GUSTS)) { fields.push('wind_gusts_10m'); }
-  withPlace(function (lat, lon) {
+  withPlace(phone, function (lat, lon) {
     forecast(lat, lon, fields, function (c) {
+      phoneWeather.overlay({ current: c, daily: {} }, phone, [], !!s.UNITS, 0);
       airQuality(lat, lon, function (aqi) {
         send({
           temp: c.temperature_2m, code: c.weather_code, rain: c.precipitation_probability,
@@ -133,51 +138,20 @@ function openMeteo() {
   }, sendError);
 }
 
-// The phone's weather has no gusts and no air quality: those still come from Open-Meteo.
-function fillAndSend(reading) {
-  var s = settings();
-  if (!shows(s, GUSTS) && !shows(s, AQI)) { send(reading); return; }
-  withPlace(function (lat, lon) {
-    airQuality(lat, lon, function (aqi) {
-      reading.aqi = aqi;
-      if (!shows(s, GUSTS)) { send(reading); return; }
-      forecast(lat, lon, ['wind_gusts_10m'], function (c) {
-        reading.gusts = c.wind_gusts_10m;
-        send(reading);
-      }, function () { send(reading); });
-    });
-  }, function () { send(reading); });
-}
-
 function fromPhone(s) { return String(s.WX_SOURCE) === '1'; }
 
 function locateAndFetch() {
   var s = settings();
-  if (!weatherShown(s)) { return; }
-  if (fromPhone(s)) { phoneWeather.refresh(); return; }
-  openMeteo();
-}
-
-// Subscribes to the phone's weather when the settings ask for it.
-function startPhoneWeather() {
-  var s = settings();
-  if (!weatherShown(s) || !fromPhone(s)) { phoneWeather.stop(); return; }
-  phoneWeather.start({
-    fahrenheit: !!s.UNITS,
-    onReading: function (r) {
-      console.log('phone weather: ' + r.temp + ' degrees, code ' + r.code);
-      fillAndSend({ temp: r.temp, code: r.code, rain: r.rain, uv: r.uv, wind: r.wind, dir: r.dir });
-    },
-    onNothing: openMeteo
-  });
+  if (!weatherShown(s)) { phoneWeather.stop(); return; }
+  phoneWeather.get(fromPhone(s), openMeteo, locateAndFetch);
 }
 
 Pebble.addEventListener('ready', function () {
   // The face restarts after every visit to the menu, so skip the fetch while the
   // last weather is fresh. A watch that has lost it asks for one itself.
   var age = Date.now() - Number(localStorage.getItem(SENT_KEY) || 0);
-  startPhoneWeather();   // sends as soon as the phone answers
-  if (!fromPhone(settings()) && (age < 0 || age >= REFRESH_MS)) { locateAndFetch(); }
+  // The provider has to be subscribed to from the start, however fresh the last weather is.
+  if (fromPhone(settings()) || age < 0 || age >= REFRESH_MS) { locateAndFetch(); }
   setInterval(locateAndFetch, REFRESH_MS);
   phone.start(settings());
 });
@@ -188,7 +162,6 @@ Pebble.addEventListener('webviewclosed', function (e) {
   if (e && e.response) {
     localStorage.removeItem(SENT_KEY);   // new settings: the last weather no longer counts
     setTimeout(function () {
-      startPhoneWeather();
       locateAndFetch();
       phone.start(settings());
     }, 2000);

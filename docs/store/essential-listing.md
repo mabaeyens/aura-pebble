@@ -1,3 +1,13 @@
+## What is new in 1.9.0
+
+New symbols, redrawn with smooth edges, and the date now sits exactly in the middle of the calendar.
+
+Five new complications: chance of rain, UV index, air quality, wind with its direction, and gusts.
+
+Phone reading: a slot can show a number from a plugin, picked in the Pebble app under Settings, Plugins, Complications.
+
+Same as the Weather app: a new weather Source setting takes the temperature and sky from the weather provider set on your watch, such as Aura AEMET, for your first weather location. Open-Meteo fills in the rest for that same place.
+
 ## What is new in 1.8.2
 
 A bigger clock. The digits are about 15% taller and fill the white band, with the same space on every side.

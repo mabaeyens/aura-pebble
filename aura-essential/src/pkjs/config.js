@@ -84,8 +84,8 @@ module.exports = [
       { "type": "heading", "id": "HD_WEATHER", "defaultValue": "Weather" },
       { "type": "toggle", "messageKey": "UNITS", "label": "Fahrenheit", "defaultValue": false },
       { "type": "select", "messageKey": "WX_SOURCE", "label": "Source", "defaultValue": "0",
-        "options": [ { "label": "Open-Meteo", "value": "0" }, { "label": "Phone's weather", "value": "1" } ],
-        "description": "Phone's weather is the provider chosen in the Pebble app, such as Aura AEMET, for your first weather location. Open-Meteo is used if it gives nothing, and for gusts and air quality, which the phone does not have." },
+        "options": [ { "label": "Open-Meteo", "value": "0" }, { "label": "Same as the Weather app", "value": "1" } ],
+        "description": "Same as the Weather app: the temperature and sky from the weather provider set on your watch, such as Aura AEMET, for your first weather location. Open-Meteo adds the rest for that same place. If the provider has nothing for it, Open-Meteo is used with the location below." },
       { "type": "select", "messageKey": "WIND_UNIT", "label": "Wind in", "defaultValue": "0",
         "options": [ { "label": "km/h", "value": "0" }, { "label": "mph", "value": "1" }, { "label": "m/s", "value": "2" } ] },
       { "type": "toggle", "messageKey": "USE_GPS", "label": "Use phone location", "defaultValue": true },
@@ -95,7 +95,7 @@ module.exports = [
         "attributes": { "placeholder": "none yet" } },
       { "type": "input", "messageKey": "LAT", "label": "Latitude", "attributes": { "placeholder": "40.4168", "type": "text" } },
       { "type": "input", "messageKey": "LON", "label": "Longitude", "attributes": { "placeholder": "-3.7038", "type": "text" } },
-      { "type": "text", "defaultValue": "Open-Meteo receives your location rounded to about 1 km, or the city you search for. Nothing else is sent." }
+      { "type": "text", "defaultValue": "Open-Meteo receives your location, the city you search for or your first Weather app location, rounded to about 1 km. Nothing else is sent to it." }
     ]
   },
   {

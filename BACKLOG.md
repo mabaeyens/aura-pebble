@@ -2,6 +2,7 @@
 
 ## Done
 
+- [2026-12-28] Published Essential 1.9.0 (new symbols, rain, UV, air quality, wind and gust readings, phone readings, Same as the Weather app) with new store screenshots.
 - 2026-12-28 Aura AEMET listing: Aura icons, a generic banner with no watch screens, and a description line saying the screenshots show Pebble's own Weather app.
 - 2026-12-28 Essential (not released): every symbol redrawn with pebble-fctx, rain, UV, air quality, wind and gust readings, and the calendar date centred on its ink. The sun and moon sit 1px higher in the round LCD mockup.
 - 2026-12-28 Published Aura AEMET 0.1.0, the weather provider plugin for Spain: https://apps.repebble.com/bd45eabbb9874367905eaed4. Screenshots taken on the watch.
@@ -93,7 +94,7 @@
 - **Next:** check Essential on the real Time 2, then decide on releasing it: the new symbols (redraw time, battery, settings preview), the weather source setting (Open-Meteo or the phone's provider, settings page, fallback), the "Phone reading" slots, and the rain, UV, air quality, wind and gust readings (air quality permission, listing description). Confirm CloudPebble builds with the pebble-fctx dependency.
 - Upload the Aura AEMET banner (`docs/store/aemet-banner.png`) from the dashboard, if plugin listings have a banner field.
 - Aura AEMET: still to check a location outside Spain and several locations.
-- Offer the phone's weather provider in LCD and Pixel too.
+- LCD and Pixel now offer "Same as the Weather app" as a weather source (not committed or released): check both on the watch with Aura AEMET chosen, then publish Essential, LCD and Pixel together. All three use the first weather location for that mode, including what Open-Meteo fills in.
 - Once Essential and LCD are published with the provider support, take screenshots from both with AEMET data for the plugin's banner and listing.
 - Aura Sky and Cityscape: AEMET wind gust fixed in `windAt` (it was always zero), checked against saved forecasts and both build. Needs a release of each, and a look on the watch with AEMET selected.
 - Aura Sky and Cityscape AEMET calls, compared with what `aura-apps` learned: the key is only sent in the URL (some keys are only accepted in a header), there is no shared request budget or back-off after a 429 or a rejected key, and no warning before the 3 month expiry. The plugin handles all four.
