@@ -2,6 +2,7 @@
 
 ## Done
 
+- [2026-12-28] askmira.es updated for today's releases, with new Aura Pebble privacy and support pages under /aura/pebble/ (EN and ES).
 - [2026-12-28] Sky (not released): the hills now reach the right edge, where a one pixel line showed. pblkit tried for Sky shapes and dropped: the SDK already smooths circles, so it adds nothing in Sky or Cityscape.
 - [2026-12-28] Published LCD 1.12.1: a picked city is kept with Same as the Weather app. New two-face banner, to upload on the dashboard.
 - [2026-12-28] Published Essential 1.9.1: weekday at the same size as the numbers, a picked city kept with Same as the Weather app, new screenshots. The banner needs uploading on the dashboard.
@@ -94,7 +95,10 @@
 
 ## Pending
 
-- Upload the new banners on the dashboard: `docs/store/essential-banner.png` for Essential and `aura-pixel/docs/store/banner.png` for Pixel.
+- Upload the new banners on the dashboard: `docs/store/essential-banner.png` for Essential, `docs/store/cgw50-banner.png` for LCD and `aura-pixel/docs/store/banner.png` for Pixel.
+- If the developer profile on the dashboard shows a support email, set it to pebble@askmira.es.
+- Real-watch check of Essential 1.9.1, LCD 1.12.1 and Pixel 1.7.1: the weekday size on Essential, and a picked city staying with Same as the Weather app (Pixel keeps its name on the date row).
+- Release Aura Sky with the right edge fix, together with the AEMET wind gust fix below.
 - Decide whether to publish for Round 2 owners: it needs the real gabbro build first (layouts in the faces, round settings previews, `@rebble/clay`, round screenshots).
 - Real-watch check of Aura LCD 1.11.0: the air quality permission, the weather readings, Quick View in each layout, day between set times, the settings page, and weather after the update.
 - Upload the Aura AEMET banner (`docs/store/aemet-banner.png`) from the dashboard, if plugin listings have a banner field.
@@ -124,6 +128,10 @@
 - Idea, separate Mac project outside this repo: a Swift menu-bar app that locks the Mac when the Pebble leaves range and wakes the display when it returns, using CoreBluetooth RSSI. First step is a scan test to see whether the Mac can see the Pebble as a stable device, since it pairs with the phone through the Core Devices app and may rotate its address. If not, relay through the phone. Unlocking the login screen has no public macOS API, so it would mean typing a Keychain-stored password with synthesized key events (Accessibility permission, fragile, as MacID and NearLock do).
 
 ## Notes
+
+- [2026-12-28] With Same as the Weather app as the source, a city picked in a face wins when the first Weather app location is the current position: Open-Meteo is used for that city and the provider is skipped. A saved first location still wins over the picked city.
+- [2026-12-28] pblkit fills add nothing to Sky or Cityscape: the SDK already smooths circles on emery and the sky dither is ours. Essential keeps pebble-fctx for its symbols.
+- [2026-12-28] pebble@askmira.es is the contact address for everything Pebble.
 
 - Plugins are not only for the system: faces and apps read their data from PKJS (`Pebble.subscribeToSource`) and pass it to the watch over AppMessage. Without naming a plugin, a face gets the preferred source picked in the Pebble app for that item, else a built-in one.
 - Plugin store art does not show Pebble's own screens as if they were mine.
