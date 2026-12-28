@@ -84,7 +84,7 @@ module.exports = [
         "options": [{ "label": "km/h", "value": "0" }, { "label": "mph", "value": "1" }, { "label": "m/s", "value": "2" }] },
       { "type": "select", "messageKey": "WX_SOURCE", "label": "Source", "defaultValue": "0",
         "options": [ { "label": "Open-Meteo", "value": "0" }, { "label": "Same as the Weather app", "value": "1" } ],
-        "description": "Same as the Weather app: the temperature and sky from the weather provider set on your watch, such as Aura AEMET, for your first weather location. Open-Meteo adds the rest for that same place. If the provider has nothing for it, Open-Meteo is used with the location below." },
+        "description": "Same as the Weather app: the temperature and sky from the weather provider set on your watch, such as Aura AEMET, for your first weather location. Open-Meteo adds the rest for that same place. If the provider has nothing for it, Open-Meteo is used with the location below. If that first location is your current position and you have picked a city below, the city wins and Open-Meteo is used." },
       { "type": "toggle", "messageKey": "USE_GPS", "label": "Use phone location", "defaultValue": true },
       { "type": "input", "messageKey": "SEARCH", "label": "Search a city",
         "attributes": { "placeholder": "e.g. Tokyo, Teruel", "autocomplete": "off" } },

@@ -22,6 +22,10 @@ Inspired by the Casio CGW-50 "Cosmo Phase". An independent, non-commercial tribu
 
 Credits: digit rendering adapted from PT2-LCD221 by Kicou (MIT); segment shapes from the 7-Segment font by Jan Bobrowski and DSEG14 by Keshikan, and Weather Icons by Erik Flowers (all SIL OFL 1.1); weather data by Open-Meteo.com (CC BY 4.0).
 
+## Release notes (1.12.1)
+
+With the weather source set to Same as the Weather app, a city you pick is no longer ignored when your first Weather app location is your current position: the weather is for that city.
+
 ## Release notes (1.12.0)
 
 Same as the Weather app: a new weather Source setting takes the temperature and sky from the weather provider set on your watch, such as Aura AEMET, for your first weather location. Open-Meteo fills in the rest for that same place.

@@ -635,8 +635,9 @@ function locate(phone) {
   // USE_GPS defaults on when unset. Off means use the searched city / manual
   // coordinates, which the typeahead fills into LAT/LON (CITY is display only).
   var useGps = (s.USE_GPS === undefined) ? true : s.USE_GPS;
-  if (!place && !useGps && !isNaN(lat) && !isNaN(lon)) {
-    fetchWeather(lat, lon, phone);
+  // A picked city wins over the phone's position, and over a reading for that position.
+  if ((!place || place.current) && !useGps && !isNaN(lat) && !isNaN(lon)) {
+    fetchWeather(lat, lon, null);
     return;
   }
   navigator.geolocation.getCurrentPosition(        // else the phone's GPS
