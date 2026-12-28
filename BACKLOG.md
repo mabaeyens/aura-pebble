@@ -95,8 +95,7 @@
 
 ## Pending
 
-- Upload the new banners on the dashboard: `docs/store/essential-banner.png` for Essential, `docs/store/cgw50-banner.png` for LCD and `aura-pixel/docs/store/banner.png` for Pixel.
-- If the developer profile on the dashboard shows a support email, set it to pebble@askmira.es.
+- Banners uploaded on 2026-12-28. The public store API showed only the Pixel one right after: check that Essential and LCD show theirs on the dashboard and store pages.
 - Real-watch check of Essential 1.9.1, LCD 1.12.1 and Pixel 1.7.1: the weekday size on Essential, and a picked city staying with Same as the Weather app (Pixel keeps its name on the date row).
 - Release Aura Sky with the right edge fix, together with the AEMET wind gust fix below.
 - Decide whether to publish for Round 2 owners: it needs the real gabbro build first (layouts in the faces, round settings previews, `@rebble/clay`, round screenshots).
