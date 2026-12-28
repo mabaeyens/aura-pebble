@@ -405,14 +405,15 @@ static void draw_ground(GContext *ctx, GRect b, int hy, uint8_t code, SkyPhase p
   GColor back, front;
   ground_colors(ph, code, &back, &front);
   int W = b.size.w, H = b.size.h;
+  // gpath leaves the last column of its right edge unpainted: the hills end a pixel past it
   GPoint bk[] = {
     {0, hy - 6}, {W * 18 / 100, hy - 16}, {W * 38 / 100, hy - 8}, {W * 60 / 100, hy - 19},
-    {W * 80 / 100, hy - 9}, {W, hy - 14}, {W, H}, {0, H},
+    {W * 80 / 100, hy - 9}, {W + 1, hy - 14}, {W + 1, H}, {0, H},
   };
   fill_poly(ctx, bk, sizeof(bk) / sizeof(bk[0]), back);
   GPoint fr[] = {
     {0, hy + 3}, {W * 25 / 100, hy - 3}, {W * 55 / 100, hy + 4}, {W * 80 / 100, hy - 2},
-    {W, hy + 3}, {W, H}, {0, H},
+    {W + 1, hy + 3}, {W + 1, H}, {0, H},
   };
   fill_poly(ctx, fr, sizeof(fr) / sizeof(fr[0]), front);
 }

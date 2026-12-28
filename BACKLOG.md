@@ -2,6 +2,7 @@
 
 ## Done
 
+- [2026-12-28] Sky (not released): the hills now reach the right edge, where a one pixel line showed. pblkit tried for Sky shapes and dropped: the SDK already smooths circles, so it adds nothing in Sky or Cityscape.
 - [2026-12-28] Published LCD 1.12.1: a picked city is kept with Same as the Weather app. New two-face banner, to upload on the dashboard.
 - [2026-12-28] Published Essential 1.9.1: weekday at the same size as the numbers, a picked city kept with Same as the Weather app, new screenshots. The banner needs uploading on the dashboard.
 - [2026-12-28] Published Pixel 1.7.0, after Essential 1.9.0 and LCD 1.12.0.
