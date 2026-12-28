@@ -77,7 +77,16 @@
       "WX_TEMP",
       "WX_CODE",
       "WX_OK",
-      "REQUEST"
+      "REQUEST",
+      "PH1",
+      "PH2",
+      "PH3",
+      "PH_KIND1",
+      "PH_KIND2",
+      "PH_KIND3",
+      "PH_FILL1",
+      "PH_FILL2",
+      "PH_FILL3"
     ],
     "resources": {
       "media": [

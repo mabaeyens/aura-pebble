@@ -3,7 +3,7 @@ var pkg = require('../../package.json');
 // Clay settings schema for the Aura Essential watchface.
 // Values are strings that the C parses as ints (see tuple_int in aura-essential.c).
 //  - SLOT1/2/3 pick each top complication (0 none, 1 steps, 2 heart rate,
-//    3 battery, 4 day, 5 weather); matches the C_* enum.
+//    3 battery, 4 day, 5 weather, 6 phone reading); matches the C_* enum.
 //  - TOPCOLOR / BANDCOLOR / BOTCOLOR pick the three block colours; the C derives
 //    black or white content from each block's luminance so text stays readable.
 //  - SEPCOLOR colours the separator line; "-1" turns it off.
@@ -13,7 +13,8 @@ var SLOT_OPTIONS = [
   { "label": "Heart rate", "value": "2" },
   { "label": "Battery", "value": "3" },
   { "label": "Day of week", "value": "4" },
-  { "label": "Weather", "value": "5" }
+  { "label": "Weather", "value": "5" },
+  { "label": "Phone reading", "value": "6" }
 ];
 
 var COLOR_OPTIONS = [
@@ -64,6 +65,7 @@ module.exports = [
     "type": "section",
     "items": [
       { "type": "heading", "defaultValue": "Content" },
+      { "type": "text", "defaultValue": "Phone reading shows the numbers you pick in the Pebble app under Settings, Plugins, Complications, in that order from left to right." },
       { "type": "select", "messageKey": "SLOT1", "label": "Left", "defaultValue": "4", "options": SLOT_OPTIONS },
       { "type": "select", "messageKey": "SLOT2", "label": "Middle", "defaultValue": "1", "options": SLOT_OPTIONS },
       { "type": "select", "messageKey": "SLOT3", "label": "Right", "defaultValue": "3", "options": SLOT_OPTIONS },
