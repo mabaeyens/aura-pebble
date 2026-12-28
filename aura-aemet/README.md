@@ -1,6 +1,6 @@
 # Aura AEMET
 
-A Pebble plugin that serves weather in Spain from [AEMET](https://opendata.aemet.es), the Spanish met office. Choose it under Settings, Weather, Weather provider, and the watch's Weather app, timeline and plugin-aware watchfaces use AEMET data. Needs the Pebble app 2.0.0 or later. Not published yet.
+A Pebble plugin that serves weather in Spain from [AEMET](https://opendata.aemet.es), the Spanish met office. Choose it under Settings, Weather, Weather provider, and the watch's Weather app, timeline and plugin-aware watchfaces use AEMET data. Needs the Pebble app 2.0.0 or later. [Live on the appstore](https://apps.repebble.com/bd45eabbb9874367905eaed4).
 
 - Get a free AEMET OpenData API key and paste it on the plugin's settings page. It stays on the phone, in encrypted storage.
 - It serves your Pebble weather locations that are in Spain. Others keep Pebble's own forecast.
