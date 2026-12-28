@@ -31,9 +31,13 @@ wscript          Build rules — usually no need to edit
 By default this project is configured as a watchapp. To make it a watchface,
 set `pebble.watchapp.watchface` to `true` in `package.json`.
 
+## Same as the Weather app
+
+In the weather settings, Source can be set to Same as the Weather app: the temperature, sky and readings then come from the weather provider set on the watch (such as [Aura AEMET](https://apps.repebble.com/bd45eabbb9874367905eaed4)) for your first weather location. Open-Meteo is asked about that same place for what the provider does not have. If the provider has nothing for it, Open-Meteo is used with the face's own location.
+
 ## Privacy
 
-The watch has no internet. While a slot is set to Weather, the phone fetches the weather from Open-Meteo, using the phone's GPS position or the city you picked in the settings, and city searches in the settings page go to Open-Meteo's geocoder. The face declares exactly the permissions it uses, and the Pebble app asks you to approve them: Internet to `api.open-meteo.com` (the forecast, required), Internet to `geocoding-api.open-meteo.com` (city search, optional), Location (the weather where you are, optional: without it, pick a city in the settings) and Health (steps and heart rate for the complications, optional, read on the watch and never sent anywhere). The permission prompts need the Pebble phone app 2.0.0 or later. There are no accounts, no analytics and no API keys, and the face stores its settings only on the phone and the watch.
+The watch has no internet. While a slot is set to Weather, the phone fetches the weather from Open-Meteo, using the phone's GPS position or the city you picked in the settings (or your first Weather app location with that source chosen), and city searches in the settings page go to Open-Meteo's geocoder. The face declares exactly the permissions it uses, and the Pebble app asks you to approve them: Internet to `api.open-meteo.com` (the forecast, required), Internet to `geocoding-api.open-meteo.com` (city search, optional), Location (the weather where you are, optional: without it, pick a city in the settings) and Health (steps and heart rate for the complications, optional, read on the watch and never sent anywhere). The permission prompts need the Pebble phone app 2.0.0 or later. There are no accounts, no analytics and no API keys, and the face stores its settings only on the phone and the watch.
 
 ## Third party
 
