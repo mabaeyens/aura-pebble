@@ -2,6 +2,7 @@
 
 ## Done
 
+- 2026-12-28 Updated the live Aura LCD and Aura Pixel descriptions with `pebble app-update` (four layouts and the dotted sun arc for LCD, the new bottom rows for both). Published Aura Pixel 1.6.0 from its own repo.
 - 2026-12-28 Published Aura LCD 1.11.0 (tag `lcd-v1.11.0`): optional weather readings (rain, UV, air quality, wind with a direction arrow, gusts, one or three), Timeline Quick View in all four layouts, and day between set times. Tested on the emulator only: check the air quality permission, the readings and Quick View on a real watch, and add the new features to the listing description.
 - [2026-12-27] Round 2 mockups reworked (Essential A, B, C; all LCD layouts with a 24 hour crown; Pixel), and a day and night "set times" setting added to LCD and Pixel. Nothing released.
 - 2026-12-27 Researched the Round 2 screen and drafted Essential, LCD Quiet and Pixel Board on it; notes, patch script and render in `docs/round2/`.
@@ -84,8 +85,9 @@
 ## Pending
 
 - Decide whether to publish for Round 2 owners: it needs the real gabbro build first (layouts in the faces, round settings previews, `@rebble/clay`, round screenshots).
-- LCD and Pixel set times: check the settings page and a real watch, then release.
-- **Next, and the only focus: the Round 2 design** (`docs/round2/README.md`). Circular layouts for Essential, LCD and Pixel, `@rebble/clay` with the settings pages tried, then Sky and Cityscape.
+- Real-watch check of Aura LCD 1.11.0: the air quality permission, the weather readings, Quick View in each layout, day between set times, the settings page, and weather after the update.
+- **Next:** explore plugins and everything else new in Eric M.'s post, https://repebble.com/blog/mega-pebble-software-update, and what it means for the faces and watchapps.
+- Round 2 design (`docs/round2/README.md`): circular layouts for Essential, LCD and Pixel, `@rebble/clay` with the settings pages tried, then Sky and Cityscape.
 - Essential 1.8.2: check the bigger clock on the real Time 2.
 - Article about building with AI: needs one spine and fewer images, then a Spanish version. Draft in `linkedin-content/posts/pebble-design-rules/`, page uncommitted in `mira-web`. The argument about trusting AI answers on company data is a separate post.
 - Aura Sky single forecast redraw, released without a watch check: check on the watch that SELECT refreshes the current conditions, hourly and daily pages.
@@ -94,7 +96,7 @@
 - Real-watch check of today's releases: Essential 1.8.0 (spacing, smaller heart, storm icon, black labels on light colours), the new settings pages of Essential 1.8.0 and LCD 1.10.1 in the phone app, and the forecast in Sky and Cityscape 1.1.1.
 - Sky and Cityscape: bring their settings pages, temperature colours and small-text legibility in line with the faces, keeping their scenes.
 - Website: decide whether Essential and LCD should have a source link on the askmira.es Pebble page, as Sky, Cityscape and Pixel do.
-- Aura LCD listing description in the dashboard (`pebble publish` cannot edit it): say four layouts, not three, and mention the separator lines, the Aura theme and the settings preview. This also covers the screenshot part of the 1.8.0 dashboard item below, since 1.9.0 and 1.10.0 replaced the shots from the CLI.
+- Aura LCD store screenshots: none shows the weather readings yet.
 - Real-watch check of Aura LCD 1.10.0: the settings preview in the phone app, the separator toggle, the rain, snow and storm icons, three-digit temperatures, and how the Aura day colours read (olive to brown at mild temperatures).
 - Real-watch check of Aura LCD 1.7.0 (Timeline dot-matrix dates with the brighter 5x7 dots and the 7-segment temperatures, Stack sun-line toggle). The permission prompt appeared on the watch's phone and was accepted. Timeline keeps its 2 px grid and the icon left of the temperature, so its bold dots stay smaller than Quiet's 3 px; a Quiet-sized date with the weather as a top-right column was tried and rejected.
 - Aura LCD 1.8.0 on the dashboard by hand: replace the listing screenshots with the five in `docs/store/lcd-1.8.0-upload/` (delete the GIF that `pebble publish` uploaded and the old shots), paste the four-layout description from `docs/store/cgw50-listing.md`, and add the changelog. `pebble publish` only replaces screenshots as part of a new release.
