@@ -169,6 +169,11 @@ module.exports = function clayCustom() {
       rect(cx - 21, cy - 13, 41, 38, c, 5);
     } else if (kind === 5) {
       weatherIcon(cx, cy, c, s.wxOk ? s.wxCode : 3);
+    } else if (kind === 6) {
+      rect(cx - 12, cy - 20, 3, 41, c); rect(cx + 10, cy - 20, 3, 41, c);
+      rect(cx - 12, cy - 20, 25, 3, c); rect(cx - 12, cy + 18, 25, 3, c);
+      rect(cx - 4, cy - 17, 9, 3, c);
+      rect(cx - 7, cy - 4, 15, 19, c);
     }
   }
 
@@ -182,11 +187,12 @@ module.exports = function clayCustom() {
     } else if (kind === 2) { text = String(s.heart); }
     else if (kind === 3) { text = String(s.battery); }
     else if (kind === 4) { text = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][s.date.getDay()]; font = 'D'; }
+    else if (kind === 6) { text = String(s.phone); }
     else { text = s.wxOk ? String(s.temp) : '--'; }
     return { text: text, font: font };
   }
   function iconWidth(kind, s) {
-    if (kind !== 5) { return [0, 54, 49, 36, 47][kind]; }
+    if (kind !== 5) { return [0, 54, 49, 36, 47, 0, 34][kind]; }
     var cat = s.wxOk ? category(s.wxCode) : 'cloud';
     return cat === 'partly' ? 60 : cat === 'clear' ? 53 : 49;
   }
@@ -230,7 +236,7 @@ module.exports = function clayCustom() {
     var items = [], used = 0;
     for (i = 0; i < 3; i++) {
       var kind = s.slots[i];
-      if (kind < 1 || kind > 5) { continue; }
+      if (kind < 1 || kind > 6) { continue; }
       var c = comp(kind, s), b = bearings(kind, c.text);
       c.kind = kind; c.adv = advance(c.text, c.font); c.left = b[0]; c.ink = c.adv - b[0] - b[1];
       c.width = Math.max(c.ink, iconWidth(kind, s));
@@ -301,7 +307,7 @@ module.exports = function clayCustom() {
         slots: [value('SLOT1', 4), value('SLOT2', 1), value('SLOT3', 3)],
         top: value('TOPCOLOR', 0), band: value('BANDCOLOR', 7), bottom: value('BOTCOLOR', 0),
         comp: value('COMPCOLOR', 7), sep: value('SEPCOLOR', 6), timeColor: value('TIMECOLOR', -1),
-        steps: 6482, heart: 64, battery: 80, wxOk: true, wxCode: 2, temp: fahrenheit ? 64 : 18,
+        steps: 6482, heart: 64, battery: 80, phone: 70, wxOk: true, wxCode: 2, temp: fahrenheit ? 64 : 18,
         date: new Date(), h24: h24
       });
       if (!context) { return; }

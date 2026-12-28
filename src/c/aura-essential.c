@@ -19,6 +19,11 @@
 #define C_BATTERY 3
 #define C_DAY     4
 #define C_WEATHER 5
+#define C_PHONE   6
+
+// ---- Glyphs for a phone reading (values shared with src/pkjs/phone.js) -----
+#define PH_THERMOMETER 1
+#define PH_GAUGE       2
 
 // ---- Weather categories (coarse WMO buckets) ------------------------------
 #define WX_CLEAR  0
@@ -49,6 +54,10 @@ static const uint32_t COLOR_HEX[10] = {
 #define PKEY_BOTCOLOR  14
 #define PKEY_COMPCOLOR 15
 #define PKEY_TIMECOLOR 16
+#define PKEY_PH_TEXT   20   // 20..22, one per slot
+#define PKEY_PH_KIND   23   // 23..25
+#define PKEY_PH_FILL   26   // 26..28
+#define PKEY_PH_TIME   29   // 29..31
 #define PKEY_REFRESH   17   // seconds between health-driven redraws; 60 = the minute tick only
 #define PKEY_WX_TIME   18   // when the last weather arrived
 
@@ -76,6 +85,15 @@ static int  s_wx_temp  = 0;
 static int  s_wx_code  = 0;
 static bool s_wx_ok    = false;
 static int  s_wx_time  = 0;    // arrival of that weather
+
+static char s_ph_text[3][8];   // phone reading per slot, as the phone formatted it
+static int  s_ph_kind[3];
+static int  s_ph_fill[3] = { -1, -1, -1 };   // level within its range, -1 = no range
+static int  s_ph_time[3];
+
+static bool phone_ok(int i) {
+  return s_ph_text[i][0] && (int)time(NULL) - s_ph_time[i] < WX_STALE_S;
+}
 
 static bool weather_ok(void) {
   return s_wx_ok && (int)time(NULL) - s_wx_time < WX_STALE_S;
@@ -170,6 +188,39 @@ static void icon_battery(GContext *ctx, int cx, int cy, GColor col, int pct) {
   graphics_context_set_stroke_width(ctx, 3);
   graphics_draw_rect(ctx, body);
   battery_level(ctx, cx, cy, col, pct);
+}
+
+// The part of a phone reading's glyph that shows its level.
+static void phone_level(GContext *ctx, int cx, int cy, GColor col, int kind, int fill) {
+  if (fill < 0) return;
+  graphics_context_set_fill_color(ctx, col);
+  if (kind == PH_THERMOMETER) {
+    int h = 22 * fill / 100;
+    graphics_fill_rect(ctx, GRect(cx - 2, cy + 9 - h, 5, h), 0, GCornerNone);
+  } else if (kind == PH_GAUGE) {
+    graphics_fill_radial(ctx, GRect(cx - 13, cy - 13, 27, 27), GOvalScaleModeFitCircle, 13,
+                         0, TRIG_MAX_ANGLE * fill / 100);
+  } else {
+    int h = 27 * fill / 100;
+    graphics_fill_rect(ctx, GRect(cx - 7, cy + 15 - h, 15, h), 0, GCornerNone);
+  }
+}
+
+static void icon_phone(GContext *ctx, int cx, int cy, GColor col, int kind, int fill) {
+  graphics_context_set_stroke_color(ctx, col);
+  graphics_context_set_stroke_width(ctx, 3);
+  graphics_context_set_fill_color(ctx, col);
+  if (kind == PH_THERMOMETER) {
+    graphics_draw_round_rect(ctx, GRect(cx - 6, cy - 20, 13, 32), 6);
+    graphics_fill_circle(ctx, GPoint(cx, cy + 12), 10);
+  } else if (kind == PH_GAUGE) {
+    graphics_draw_circle(ctx, GPoint(cx, cy), 18);
+    if (fill < 0) graphics_fill_circle(ctx, GPoint(cx, cy), 5);
+  } else {
+    graphics_draw_round_rect(ctx, GRect(cx - 12, cy - 20, 25, 41), 5);
+    graphics_fill_rect(ctx, GRect(cx - 4, cy - 17, 9, 3), 0, GCornerNone);   // speaker
+  }
+  phone_level(ctx, cx, cy, col, kind, fill);
 }
 
 // The white calendar body only; the black outline comes from the draw_comp
@@ -300,7 +351,7 @@ static void icon_weather(GContext *ctx, int cx, int cy, GColor col, int code, bo
 
 // Draw one complication's ICON at a pixel offset in one colour. Called many
 // times to build the black outline, then once more for the fill on top.
-static void render_icon(GContext *ctx, int type, int cx, int dx, int dy, GColor col) {
+static void render_icon(GContext *ctx, int type, int slot, int cx, int dx, int dy, GColor col) {
   int icx = cx + dx, icy = ICON_CY + dy;
   switch (type) {
     case C_HEART:   icon_heart(ctx, icx, icy, col); break;
@@ -310,13 +361,14 @@ static void render_icon(GContext *ctx, int type, int cx, int dx, int dy, GColor 
       break;
     }
     case C_DAY: icon_calendar(ctx, icx, icy, col); break;
+    case C_PHONE: icon_phone(ctx, icx, icy, col, s_ph_kind[slot], phone_ok(slot) ? s_ph_fill[slot] : -1); break;
     case C_WEATHER: icon_weather(ctx, icx, icy, col, s_wx_code, weather_ok()); break;
     default: break;
   }
 }
 
 // The label under an icon, and the font it uses. Empty when there is nothing to show.
-static GFont comp_label(int type, char *label, size_t n) {
+static GFont comp_label(int type, int slot, char *label, size_t n) {
   label[0] = '\0';
   switch (type) {
     case C_STEPS: {
@@ -348,6 +400,9 @@ static GFont comp_label(int type, char *label, size_t n) {
       if (weather_ok()) snprintf(label, n, "%d", s_wx_temp);   // LECO has no degree
       else snprintf(label, n, "--");                      // no data, so the cloud isn't read as overcast
       break;
+    case C_PHONE:
+      snprintf(label, n, "%s", phone_ok(slot) ? s_ph_text[slot] : "--");
+      break;
   }
   return s_f_num;
 }
@@ -368,12 +423,13 @@ static void label_bearings(int type, const char *label, int *left, int *right) {
 }
 
 // Outlined width of each icon, used to space the row.
-static int icon_width(int type) {
+static int icon_width(int type, int slot) {
   switch (type) {
     case C_STEPS:   return 54;
     case C_HEART:   return 49;
     case C_BATTERY: return 36;
     case C_DAY:     return 47;
+    case C_PHONE:   return s_ph_kind[slot] == PH_THERMOMETER ? 27 : s_ph_kind[slot] == PH_GAUGE ? 46 : 34;
     case C_WEATHER: {
       int cat = weather_ok() ? wx_category(s_wx_code) : WX_CLOUD;
       return cat == WX_PARTLY ? 60 : cat == WX_CLEAR ? 53 : 49;
@@ -392,7 +448,7 @@ static GColor label_color(void) {
 // The icon gets a thick, rounded black outline (a ~3px halo) so it reads on any
 // coloured top block; the fill goes on top. The label is drawn flat underneath,
 // no outline, in the complication colour (white by default).
-static void draw_comp(GContext *ctx, int type, int cx) {
+static void draw_comp(GContext *ctx, int type, int slot, int cx) {
   if (type == C_STEPS && s_shoe_bmp) {
     // The shoe is a bit-by-bit bitmap copy of the original Essential icon; it
     // already carries its own black outline, so it needs no vector halo.
@@ -402,8 +458,8 @@ static void draw_comp(GContext *ctx, int type, int cx) {
     graphics_context_set_compositing_mode(ctx, GCompOpSet);
     graphics_draw_bitmap_in_rect(ctx, s_shoe_bmp, dst);
   } else {
-    for (int i = 0; i < 12; i++) render_icon(ctx, type, cx, RING[i][0], RING[i][1], GColorBlack);
-    render_icon(ctx, type, cx, 0, 0, palette(s_comp));  // fill on top of the outline
+    for (int i = 0; i < 12; i++) render_icon(ctx, type, slot, cx, RING[i][0], RING[i][1], GColorBlack);
+    render_icon(ctx, type, slot, cx, 0, 0, palette(s_comp));  // fill on top of the outline
     if (type == C_DAY) {
       time_t now = time(NULL);
       struct tm *t = localtime(&now);
@@ -412,6 +468,9 @@ static void draw_comp(GContext *ctx, int type, int cx) {
     if (type == C_BATTERY && s_comp == 6) {   // black on a black outline: show the level in white
       int pct = battery_state_service_peek().charge_percent;
       battery_level(ctx, cx, ICON_CY, GColorWhite, pct > 100 ? 100 : pct);
+    }
+    if (type == C_PHONE && s_comp == 6 && phone_ok(slot)) {
+      phone_level(ctx, cx, ICON_CY, GColorWhite, s_ph_kind[slot], s_ph_fill[slot]);
     }
   }
 }
@@ -444,15 +503,15 @@ static void face_update_proc(Layer *layer, GContext *ctx) {
   GFont font[3];
   int width[3] = { 0, 0, 0 }, ink[3], text_w[3], left[3], used = 0, filled = 0;
   for (int i = 0; i < 3; i++) {
-    if (s_slot[i] <= C_NONE || s_slot[i] > C_WEATHER) continue;
-    font[i] = comp_label(s_slot[i], label[i], sizeof(label[i]));
+    if (s_slot[i] <= C_NONE || s_slot[i] > C_PHONE) continue;
+    font[i] = comp_label(s_slot[i], i, label[i], sizeof(label[i]));
     memcpy(s_shown[i], label[i], sizeof(s_shown[i]));
     text_w[i] = graphics_text_layout_get_content_size(
         label[i], font[i], GRect(0, 0, w, 40), GTextOverflowModeFill, GTextAlignmentLeft).w;
     int right;
     label_bearings(s_slot[i], label[i], &left[i], &right);
     ink[i] = text_w[i] - left[i] - right;
-    int icon_w = icon_width(s_slot[i]);
+    int icon_w = icon_width(s_slot[i], i);
     width[i] = ink[i] > icon_w ? ink[i] : icon_w;
     used += width[i];
     filled++;
@@ -463,7 +522,7 @@ static void face_update_proc(Layer *layer, GContext *ctx) {
     int at = x + (filled > 1 ? (spare - 2 * margin) * n / (filled - 1) : 0);
     n++;
     x += width[i];
-    draw_comp(ctx, s_slot[i], at + width[i] / 2);
+    draw_comp(ctx, s_slot[i], i, at + width[i] / 2);
     graphics_context_set_text_color(ctx, label_color());
     graphics_draw_text(ctx, label[i], font[i],
                        GRect(at + (width[i] - ink[i]) / 2 - left[i], LABEL_Y, text_w[i] + 2, 32),
@@ -527,10 +586,31 @@ static void inbox_received_handler(DictionaryIterator *iter, void *context) {
   if ((tp = dict_find(iter, MESSAGE_KEY_WX_TEMP)))   { s_wx_temp = tp->value->int32; persist_write_int(PKEY_WX_TEMP, s_wx_temp); }
   if ((tp = dict_find(iter, MESSAGE_KEY_WX_CODE)))   { s_wx_code = tp->value->int32; persist_write_int(PKEY_WX_CODE, s_wx_code); }
   if (dict_find(iter, MESSAGE_KEY_WX_OK))            { s_wx_time = (int)time(NULL); persist_write_int(PKEY_WX_TIME, s_wx_time); }
+  const uint32_t text_keys[3] = { MESSAGE_KEY_PH1, MESSAGE_KEY_PH2, MESSAGE_KEY_PH3 };
+  const uint32_t kind_keys[3] = { MESSAGE_KEY_PH_KIND1, MESSAGE_KEY_PH_KIND2, MESSAGE_KEY_PH_KIND3 };
+  const uint32_t fill_keys[3] = { MESSAGE_KEY_PH_FILL1, MESSAGE_KEY_PH_FILL2, MESSAGE_KEY_PH_FILL3 };
+  for (int i = 0; i < 3; i++) {
+    if (!(tp = dict_find(iter, text_keys[i]))) continue;
+    snprintf(s_ph_text[i], sizeof(s_ph_text[i]), "%s", tp->value->cstring);
+    if ((tp = dict_find(iter, kind_keys[i]))) s_ph_kind[i] = tuple_int(tp);
+    if ((tp = dict_find(iter, fill_keys[i]))) s_ph_fill[i] = tuple_int(tp);
+    s_ph_time[i] = (int)time(NULL);
+    persist_write_string(PKEY_PH_TEXT + i, s_ph_text[i]);
+    persist_write_int(PKEY_PH_KIND + i, s_ph_kind[i]);
+    persist_write_int(PKEY_PH_FILL + i, s_ph_fill[i]);
+    persist_write_int(PKEY_PH_TIME + i, s_ph_time[i]);
+  }
   layer_mark_dirty(s_layer);
 }
 
 static void load_settings(void) {
+  for (int i = 0; i < 3; i++) {
+    if (!persist_exists(PKEY_PH_TEXT + i)) continue;
+    persist_read_string(PKEY_PH_TEXT + i, s_ph_text[i], sizeof(s_ph_text[i]));
+    s_ph_kind[i] = persist_read_int(PKEY_PH_KIND + i);
+    s_ph_fill[i] = persist_read_int(PKEY_PH_FILL + i);
+    s_ph_time[i] = persist_read_int(PKEY_PH_TIME + i);
+  }
   if (persist_exists(PKEY_SLOT1))     s_slot[0] = persist_read_int(PKEY_SLOT1);
   if (persist_exists(PKEY_SLOT2))     s_slot[1] = persist_read_int(PKEY_SLOT2);
   if (persist_exists(PKEY_SLOT3))     s_slot[2] = persist_read_int(PKEY_SLOT3);
@@ -561,7 +641,7 @@ static void redraw_if_changed(void) {
   for (int i = 0; i < 3; i++) {
     if (s_slot[i] != C_STEPS && s_slot[i] != C_HEART) continue;
     char label[12];
-    comp_label(s_slot[i], label, sizeof(label));
+    comp_label(s_slot[i], i, label, sizeof(label));
     if (strcmp(label, s_shown[i])) {
       layer_mark_dirty(s_layer);
       return;

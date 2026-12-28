@@ -6,6 +6,7 @@
 var Clay = require('pebble-clay');
 var clayConfig = require('./config');
 var clayCustom = require('./clay-custom');
+var phone = require('./phone');
 
 var clay = new Clay(clayConfig, clayCustom);
 
@@ -75,6 +76,7 @@ Pebble.addEventListener('ready', function () {
   var age = Date.now() - Number(localStorage.getItem(SENT_KEY) || 0);
   if (age < 0 || age >= REFRESH_MS) { locateAndFetch(); }
   setInterval(locateAndFetch, REFRESH_MS);
+  phone.start(settings());
 });
 
 // Saving the settings fetches right away, so a new weather slot, city or unit doesn't wait.
@@ -82,7 +84,10 @@ Pebble.addEventListener('ready', function () {
 Pebble.addEventListener('webviewclosed', function (e) {
   if (e && e.response) {
     localStorage.removeItem(SENT_KEY);   // new settings: the last weather no longer counts
-    setTimeout(locateAndFetch, 2000);
+    setTimeout(function () {
+      locateAndFetch();
+      phone.start(settings());
+    }, 2000);
   }
 });
 
