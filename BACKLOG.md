@@ -2,6 +2,7 @@
 
 ## Done
 
+- [2026-12-28] Published LCD 1.12.0: Same as the Weather app as a weather source, and fresh settings preview captures.
 - [2026-12-28] Published Essential 1.9.0 (new symbols, rain, UV, air quality, wind and gust readings, phone readings, Same as the Weather app) with new store screenshots.
 - 2026-12-28 Aura AEMET listing: Aura icons, a generic banner with no watch screens, and a description line saying the screenshots show Pebble's own Weather app.
 - 2026-12-28 Essential (not released): every symbol redrawn with pebble-fctx, rain, UV, air quality, wind and gust readings, and the calendar date centred on its ink. The sun and moon sit 1px higher in the round LCD mockup.

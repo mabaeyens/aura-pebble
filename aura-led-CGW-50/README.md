@@ -24,9 +24,13 @@ When Quick View covers the bottom of the screen, each layout moves to a shorter 
 
 Weather, forecast and sun times come from [Open-Meteo](https://open-meteo.com), with no API key. Weather data by Open-Meteo.com, licensed CC BY 4.0. Air quality, asked for only when it is one of the readings and at most once an hour, comes from the Copernicus Atmosphere Monitoring Service (CAMS) through Open-Meteo.
 
+## Same as the Weather app
+
+In the weather settings, Source can be set to Same as the Weather app: the temperature, sky and forecast then come from the weather provider set on the watch (such as [Aura AEMET](https://apps.repebble.com/bd45eabbb9874367905eaed4)) for your first weather location. Open-Meteo is asked about that same place for what the provider does not have. If the provider has nothing for it, Open-Meteo is used with the face's own location.
+
 ## Privacy
 
-The watch has no internet. The phone sends your location to Open-Meteo to get the weather: the phone's GPS position rounded to two decimals (about 1 km), or the city you picked in the settings. City searches in the settings page are sent to Open-Meteo's geocoder as you type. The face declares exactly the permissions it uses, and the Pebble app asks you to approve them: Internet to `api.open-meteo.com` (the forecast, required), Internet to `geocoding-api.open-meteo.com` (city search in the settings, optional), Internet to `air-quality-api.open-meteo.com` (air quality, optional) and Location (the phone's position for the weather where you are, optional: without it, pick a city in the settings). The permission prompts need the Pebble phone app 2.0.0 or later. Nothing else leaves the phone, there are no accounts, no analytics and no API keys, and the face stores its settings only on the phone and the watch.
+The watch has no internet. The phone sends your location to Open-Meteo to get the weather: the phone's GPS position rounded to two decimals (about 1 km), the city you picked in the settings, or your first Weather app location with that source chosen. City searches in the settings page are sent to Open-Meteo's geocoder as you type. The face declares exactly the permissions it uses, and the Pebble app asks you to approve them: Internet to `api.open-meteo.com` (the forecast, required), Internet to `geocoding-api.open-meteo.com` (city search in the settings, optional), Internet to `air-quality-api.open-meteo.com` (air quality, optional) and Location (the phone's position for the weather where you are, optional: without it, pick a city in the settings). The permission prompts need the Pebble phone app 2.0.0 or later. Nothing else leaves the phone, there are no accounts, no analytics and no API keys, and the face stores its settings only on the phone and the watch.
 
 ## Design origin
 

@@ -5,6 +5,7 @@
 
 var Clay = require('pebble-clay');
 var clayConfig = require('./config');
+var phoneWeather = require('./phone-weather');
 var previewData = require('./preview-data');
 
 // Runs on the generated config page (injected via toString, so it must be fully
@@ -115,12 +116,34 @@ function clayStyle() {
     }
 
     var images = {};
-    function image(key, done) {
-      if (images[key]) { if (images[key].complete) { done(images[key]); } return; }
-      var img = new Image();
-      img.onload = function () { done(img); };
-      images[key] = img;
-      img.src = shots[key];
+    function image(uri, done) {
+      var img = images[uri];
+      if (!img) { img = images[uri] = new Image(); img.waiting = []; img.src = uri;
+        img.onload = function () { img.waiting.splice(0).forEach(function (f) { f(); }); }; }
+      if (img.complete) { done(img); } else { img.waiting.push(function () { done(img); }); }
+    }
+
+    // The capture of a layout as the toggles have it: unlit segments or not, then a bold patch
+    // for each section set to bold.
+    function compose(key, done) {
+      var ghosts = val('GHOSTS', true), state = shots[key][ghosts ? 1 : 0];
+      var parts = [[0, 0, shots[key][0][0]]];
+      if (ghosts) { parts.push([0, 0, state[0]]); }   // the pixels the unlit segments add
+      [['date', 'DATE_BOLD', true], ['time', 'TIME_BOLD', false], ['sun', 'SUN_BOLD', false], ['wx', 'WX_BOLD', false]]
+        .forEach(function (s) { if (val(s[1], s[2]) && state[1][s[0]]) { parts = parts.concat(state[1][s[0]]); } });
+      var left = parts.length, loaded = [];
+      parts.forEach(function (part, i) {
+        image(part[2], function (img) {
+          loaded[i] = img;
+          if (--left) { return; }
+          var canvas = document.createElement('canvas');
+          canvas.width = 200;
+          canvas.height = 228;
+          var ctx = canvas.getContext('2d');
+          parts.forEach(function (p, n) { ctx.drawImage(loaded[n], p[0], p[1]); });
+          done(canvas);
+        });
+      });
     }
 
     // ---- the chosen readings, drawn over the capture where the watch puts them ----
@@ -164,12 +187,12 @@ function clayStyle() {
       ctx.fillStyle = css(c.fg);
       ctx.save();
       ctx.transform(1, 0, -0.075, 1, 0.075 * (top + dh), 0);
-      var th = 2, half = Math.round(dh / 2), dx = left + 19;
+      var th = 2, heavy = val('WX_BOLD', false) ? 1 : 0, half = Math.round(dh / 2), dx = left + 19;
       for (var n = 0; n < t.length; n++, dx += dw + gap) {
         var on = SEGS[t.charAt(n)];
         var box = { a: [1, 0, dw - 2, th], g: [1, half - 1, dw - 2, th], d: [1, dh - th, dw - 2, th],
                     f: [0, 1, th, half - 1], b: [dw - th, 1, th, half - 1], e: [0, half, th, dh - half - 1], c: [dw - th, half, th, dh - half - 1] };
-        for (var k = 0; k < on.length; k++) { var q = box[on.charAt(k)]; ctx.fillRect(dx + q[0], top + q[1], q[2], q[3]); }
+        for (var k = 0; k < on.length; k++) { var q = box[on.charAt(k)]; ctx.fillRect(dx + q[0], top + q[1], q[2] + heavy, q[3]); }
       }
       ctx.restore();
       if (pw) {
@@ -236,6 +259,7 @@ function clayStyle() {
       readings(ctx, key, c, lines);
     }
 
+    var drawing = 0;
     function render() {
       var layout = String(val('LAYOUT', '0'));
       var sunLine = val('STACK_SUN', true) || num('READING', 0) === 6;   // three readings take the line's place
@@ -243,8 +267,9 @@ function clayStyle() {
       if (!shots[key]) { key = '0'; }
       var theme = num('THEME', 0);
       var faces = theme === 1 ? [false] : theme === 2 ? [true] : [false, true];
-      var lines = val('DIVIDERS', true);
-      image(key, function (img) {
+      var lines = val('DIVIDERS', true), mine = ++drawing;
+      compose(key, function (img) {
+        if (mine !== drawing) { return; }   // a later change is already on its way
         wrap.innerHTML = '';
         faces.forEach(function (night) {
           var canvas = document.createElement('canvas');
@@ -256,11 +281,12 @@ function clayStyle() {
         });
       });
       note.textContent = (theme === 0 || theme === 3 ? 'Day and night' : 'Preview') +
-        ' with sample data. Date lettering, bold digits and unlit segments are not shown.';
+        ' with sample data. Other date lettering is not shown.';
     }
 
     ['LAYOUT', 'STACK_SIDE', 'STACK_SUN', 'DIVIDERS', 'THEME', 'PRESET', 'DAY_BG', 'DAY_FG', 'NIGHT_BG', 'NIGHT_FG',
-     'ACCENT_AUTO', 'ACCENT', 'READING', 'SLOT1', 'SLOT2', 'SLOT3', 'WIND_UNIT'].forEach(function (k) {
+     'ACCENT_AUTO', 'ACCENT', 'READING', 'SLOT1', 'SLOT2', 'SLOT3', 'WIND_UNIT',
+     'GHOSTS', 'DATE_BOLD', 'TIME_BOLD', 'SUN_BOLD', 'WX_BOLD'].forEach(function (k) {
       var item = clayConfig.getItemByMessageKey(k);
       if (item) { item.on('change', render); }
     });
@@ -296,7 +322,7 @@ function clayStyle() {
     var note = null, readingItem = clayConfig.getItemByMessageKey('READING');
     if (readingItem) {
       note = document.createElement('div');
-      note.style.cssText = 'color:#8aa0b6;font-size:13px;padding-top:8px;';
+      note.className = 'description';
       readingItem.$element[0].appendChild(note);
     }
 
@@ -307,7 +333,10 @@ function clayStyle() {
       var chosen = three ? [+get('SLOT1'), +get('SLOT2'), +get('SLOT3')] : [reading];
       ['SLOT1', 'SLOT2', 'SLOT3'].forEach(function (key) { show(key, three); });
       show('WIND_UNIT', chosen.indexOf(4) >= 0 || chosen.indexOf(5) >= 0);
-      if (note) { note.textContent = reading ? REPLACES[layout][three ? 1 : 0] : ''; }
+      if (note) {
+        note.textContent = reading ? REPLACES[layout][three ? 1 : 0] : '';
+        note.style.display = reading ? '' : 'none';   // an empty one would still take room
+      }
       show('STACK_SIDE', stack);
       show('STACK_SUN', stack && !three);
       show('DATE_STYLE', rows);
@@ -509,7 +538,7 @@ function airQuality(lat, lon, wanted, done) {
   xhr.send();
 }
 
-function fetchWeather(lat, lon) {
+function fetchWeather(lat, lon, phone) {
   var s = settings();
   var readings = chosenReadings(s), windUnit = +s.WIND_UNIT || 0;
   var has = function (kind) { return readings.indexOf(kind) >= 0; };
@@ -528,11 +557,13 @@ function fetchWeather(lat, lon) {
   var my = ++fetchSeq;
   var xhr = new XMLHttpRequest();
   xhr.timeout = 15000;
-  xhr.onload = function () {
+  var pack = function () {
     if (my !== fetchSeq) { return; }
-    if (xhr.status !== 200) { console.log('weather http ' + xhr.status); sendError(); return; }
     try {
       var d = JSON.parse(xhr.responseText);
+      phoneWeather.overlay(d, phone, d.hourly.time.map(function (iso) {
+        return instant(iso, d.utc_offset_seconds | 0) / 1000;
+      }), !!s.UNITS, windUnit);
       var off = d.utc_offset_seconds | 0;
       var now = Date.now(), start = 0, ft = [], fp = [];
       for (var k = 0; k < d.hourly.time.length; k++) {
@@ -580,6 +611,11 @@ function fetchWeather(lat, lon) {
       });
     } catch (e) { console.log('weather parse: ' + e); sendError(); }
   };
+  xhr.onload = function () {
+    if (my !== fetchSeq) { return; }
+    if (xhr.status !== 200) { console.log('weather http ' + xhr.status); sendError(); return; }
+    pack();
+  };
   xhr.onerror = function () { sendError(); };
   xhr.ontimeout = function () { sendError(); };
   xhr.open('GET', url);
@@ -588,16 +624,23 @@ function fetchWeather(lat, lon) {
 
 function locateAndFetch() {
   var s = settings();
+  phoneWeather.get(String(s.WX_SOURCE) === '1', locate, locateAndFetch);
+}
+
+// The provider's location comes first; without one, the face's own setting.
+function locate(phone) {
+  var s = settings(), place = phone && phone.place;
+  if (place && !place.current) { fetchWeather(place.lat, place.lon, phone); return; }
   var lat = parseFloat(s.LAT), lon = parseFloat(s.LON);
   // USE_GPS defaults on when unset. Off means use the searched city / manual
   // coordinates, which the typeahead fills into LAT/LON (CITY is display only).
   var useGps = (s.USE_GPS === undefined) ? true : s.USE_GPS;
-  if (!useGps && !isNaN(lat) && !isNaN(lon)) {
-    fetchWeather(lat, lon);
+  if (!place && !useGps && !isNaN(lat) && !isNaN(lon)) {
+    fetchWeather(lat, lon, phone);
     return;
   }
   navigator.geolocation.getCurrentPosition(        // else the phone's GPS
-    function (pos) { fetchWeather(pos.coords.latitude, pos.coords.longitude); },
+    function (pos) { fetchWeather(pos.coords.latitude, pos.coords.longitude, phone); },
     function () { sendError(); },
     { timeout: 15000, maximumAge: 600000 }
   );

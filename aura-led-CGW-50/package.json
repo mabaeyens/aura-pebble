@@ -1,7 +1,7 @@
 {
   "name": "aura-led-cgw-50",
   "author": "Miguel Angel Baeyens",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "keywords": [
     "pebble-app"
   ],
@@ -67,7 +67,7 @@
       "TIME_BOLD",
       "SUN_BOLD",
       "WX_BOLD",
-      "UNITS",
+      "UNITS", "WX_SOURCE",
       "SEARCH",
       "CITY",
       "USE_GPS",

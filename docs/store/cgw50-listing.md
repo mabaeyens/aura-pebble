@@ -14,13 +14,17 @@ A calm LCD watchface for the Pebble Time 2: sharp 7-segment time, a sun path wit
 
 A watchface that keeps the look of a classic Casio LCD and reorganises it for reading at a glance. The time is drawn in sharp slanted 7-segment digits and the date in 14-segment LCD letters. A dotted arc shows the path of the sun, or the moon at night, with a countdown or the sunrise and sunset times. The bottom shows the current temperature with the day's low and high, and the next 12 hours of temperature and rain chance. After sunset the face turns negative with amber digits. Thin lines separate the blocks, and you can turn them off.
 
-Four layouts (Quiet, Timeline, Stack and Solar), your own colours, six fixed themes and the Aura theme that follows the temperature, each with a day and a night look, accent, date lettering, 24 hour or 12 hour time and units are all set in the settings page. Weather, forecast and sun times come from Open-Meteo, with a worldwide city search or the phone's GPS. No account or API key.
+Four layouts (Quiet, Timeline, Stack and Solar), your own colours, six fixed themes and the Aura theme that follows the temperature, each with a day and a night look, accent, date lettering, 24 hour or 12 hour time and units are all set in the settings page. Weather, forecast and sun times come from Open-Meteo, with a worldwide city search or the phone's GPS. Or set the source to Same as the Weather app, to take the temperature and sky from the weather provider on your watch. No account or API key.
 
 You can also add one weather reading, or three side by side: chance of rain, UV index, air quality, wind with its direction, and gusts. The face makes room for Timeline Quick View.
 
 Inspired by the Casio CGW-50 "Cosmo Phase". An independent, non-commercial tribute, not affiliated with or endorsed by Casio. Free and open source.
 
 Credits: digit rendering adapted from PT2-LCD221 by Kicou (MIT); segment shapes from the 7-Segment font by Jan Bobrowski and DSEG14 by Keshikan, and Weather Icons by Erik Flowers (all SIL OFL 1.1); weather data by Open-Meteo.com (CC BY 4.0).
+
+## Release notes (1.12.0)
+
+Same as the Weather app: a new weather Source setting takes the temperature and sky from the weather provider set on your watch, such as Aura AEMET, for your first weather location. Open-Meteo fills in the rest for that same place.
 
 ## Release notes (1.11.0)
 
