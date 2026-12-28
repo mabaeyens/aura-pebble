@@ -86,7 +86,10 @@
 
 - Decide whether to publish for Round 2 owners: it needs the real gabbro build first (layouts in the faces, round settings previews, `@rebble/clay`, round screenshots).
 - Real-watch check of Aura LCD 1.11.0: the air quality permission, the weather readings, Quick View in each layout, day between set times, the settings page, and weather after the update.
-- **Next:** explore plugins and everything else new in Eric M.'s post, https://repebble.com/blog/mega-pebble-software-update, and what it means for the faces and watchapps.
+- **Next:** check the two plugin features on the real Time 2 (packages in iCloud Downloads). Aura AEMET serves Madrid on the phone with a real key (2026-12-28); still to check: a location outside Spain and several locations. Essential phone readings: set complications in the Pebble app, set slots to "Phone reading", check the values update and the settings preview. Then decide on releasing each (`docs/PLUGINS.md`).
+- Aura Sky and Cityscape: AEMET wind gust fixed in `windAt` (it was always zero), checked against saved forecasts and both build. Needs a release of each, and a look on the watch with AEMET selected.
+- Aura Sky and Cityscape AEMET calls, compared with what `aura-apps` learned: the key is only sent in the URL (some keys are only accepted in a header), there is no shared request budget or back-off after a 429 or a rejected key, and no warning before the 3 month expiry. The plugin handles all four.
+- Round 2: try `pebble-fctx` from PBLKit for arcs and curved text before drawing them by hand.
 - Round 2 design (`docs/round2/README.md`): circular layouts for Essential, LCD and Pixel, `@rebble/clay` with the settings pages tried, then Sky and Cityscape.
 - Essential 1.8.2: check the bigger clock on the real Time 2.
 - Article about building with AI: needs one spine and fewer images, then a Spanish version. Draft in `linkedin-content/posts/pebble-design-rules/`, page uncommitted in `mira-web`. The argument about trusting AI answers on company data is a separate post.
