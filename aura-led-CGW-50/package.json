@@ -1,7 +1,7 @@
 {
   "name": "aura-led-cgw-50",
   "author": "Miguel Angel Baeyens",
-  "version": "1.10.2",
+  "version": "1.11.0",
   "keywords": [
     "pebble-app"
   ],
@@ -24,6 +24,12 @@
         "parameters": { "domains": ["api.open-meteo.com"] },
         "reason": "To get the weather forecast",
         "required": true
+      },
+      {
+        "name": "Internet",
+        "parameters": { "domains": ["air-quality-api.open-meteo.com"] },
+        "reason": "To show the air quality, when it is one of the chosen readings",
+        "required": false
       },
       {
         "name": "Internet",
@@ -82,7 +88,18 @@
       "DIVIDERS",
       "REQUEST",
       "LIGHT_FROM",
-      "DARK_FROM"
+      "DARK_FROM",
+      "READING",
+      "SLOT1",
+      "SLOT2",
+      "SLOT3",
+      "WIND_UNIT",
+      "R_UV",
+      "R_WIND",
+      "R_GUSTS",
+      "R_DIR",
+      "R_AQI",
+      "R_UNIT"
     ],
     "resources": {
       "media": [

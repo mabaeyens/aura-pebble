@@ -2,6 +2,7 @@
 
 ## Done
 
+- 2026-12-28 Published Aura LCD 1.11.0 (tag `lcd-v1.11.0`): optional weather readings (rain, UV, air quality, wind with a direction arrow, gusts, one or three), Timeline Quick View in all four layouts, and day between set times. Tested on the emulator only: check the air quality permission, the readings and Quick View on a real watch, and add the new features to the listing description.
 - [2026-12-27] Round 2 mockups reworked (Essential A, B, C; all LCD layouts with a 24 hour crown; Pixel), and a day and night "set times" setting added to LCD and Pixel. Nothing released.
 - 2026-12-27 Researched the Round 2 screen and drafted Essential, LCD Quiet and Pixel Board on it; notes, patch script and render in `docs/round2/`.
 - 2026-12-27 Published Aura Essential 1.8.2: bigger clock (digits 48 px, was 42, bundled LECO 1976) and new store screenshots. Real-watch check still to do. Store banner redrawn from the new screenshots and committed with its script; not uploaded to the listing.

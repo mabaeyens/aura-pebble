@@ -515,9 +515,36 @@ static void draw_wx(GContext *ctx, GFont f, int size, int x, int w, int cy, GTex
 static uint8_t s_fc_t[FC_N], s_fc_p[FC_N];   // temperature + 50, rain percent
 static int s_fc_hour = -1;                   // local hour of the first sample
 
+#include "readings.h"
+
+// The next 12 hours as segmented bars: `seg` px segments standing on `base`, rain chance under them
+// with its marks `inset` px narrower on each side.
+static void fc_bars(GContext *ctx, int off, int x0, int step, int bw, int base, int maxseg, int inset) {
+  if (off < 0) return;
+  const int seg = 4;
+  int lo = 255, hi = 0;
+  for (int i = 0; i < FC_SHOW; i++) {
+    int v = s_fc_t[off + i];
+    if (v < lo) lo = v;
+    if (v > hi) hi = v;
+  }
+  for (int i = 0; i < FC_SHOW; i++) {
+    int n = hi == lo ? (maxseg < 6 ? 2 : 3) : 1 + (s_fc_t[off + i] - lo) * (maxseg - 1) / (hi - lo);
+    int x = x0 + i * step;
+    graphics_context_set_fill_color(ctx, is_aura() ? (i == 0 ? s_fg : temp_color(s_fc_t[off + i] - 50))
+                                             : (i == 0 ? s_accent : mix(s_accent, s_bg, 62)));
+    for (int k = 0; k < n; k++) graphics_fill_rect(ctx, GRect(x, base - (k + 1) * seg + 1, bw, seg - 1), 0, GCornerNone);
+    int pop = s_fc_p[off + i];
+    if (pop >= 20) {
+      graphics_context_set_fill_color(ctx, pop >= 50 ? s_fg : mix(s_fg, s_bg, 35));
+      graphics_fill_rect(ctx, GRect(x + inset, base + 4, bw - 2 * inset, pop >= 50 ? 4 : 2), 0, GCornerNone);
+    }
+  }
+}
+
 static void draw_forecast(GContext *ctx, struct tm *tm) {
   const int step = G.step, bw = step - 2, x0 = 111;
-  const int seg = 4, maxseg = 8;
+  const int maxseg = 8;
   int off = s_fc_hour < 0 ? -1 : (tm->tm_hour - s_fc_hour + 24) % 24;
   if (off > FC_N - FC_SHOW) off = -1;   // forecast too old: hide it rather than draw shifted hours
   bool rain = false;
@@ -527,28 +554,24 @@ static void draw_forecast(GContext *ctx, struct tm *tm) {
   graphics_context_set_text_color(ctx, mix(s_fg, s_bg, 62));
   draw_text(ctx, "NEXT 12H", f, GRect(104, y, W - 104, 16), GTextAlignmentCenter);
   if (off < 0) return;
-  int lo = 255, hi = 0;
-  for (int i = 0; i < FC_SHOW; i++) {
-    int v = s_fc_t[off + i];
-    if (v < lo) lo = v;
-    if (v > hi) hi = v;
-  }
-  for (int i = 0; i < FC_SHOW; i++) {
-    int n = hi == lo ? 3 : 1 + (s_fc_t[off + i] - lo) * (maxseg - 1) / (hi - lo);
-    int x = x0 + i * step;
-    graphics_context_set_fill_color(ctx, is_aura() ? (i == 0 ? s_fg : temp_color(s_fc_t[off + i] - 50))
-                                             : (i == 0 ? s_accent : mix(s_accent, s_bg, 62)));
-    for (int k = 0; k < n; k++) graphics_fill_rect(ctx, GRect(x, base - (k + 1) * seg + 1, bw, seg - 1), 0, GCornerNone);
-    int pop = s_fc_p[off + i];
-    if (pop >= 20) {
-      graphics_context_set_fill_color(ctx, pop >= 50 ? s_fg : mix(s_fg, s_bg, 35));
-      graphics_fill_rect(ctx, GRect(x + 1, base + 4, bw - 2, pop >= 50 ? 4 : 2), 0, GCornerNone);
-    }
-  }
+  fc_bars(ctx, off, x0, step, bw, base, maxseg, 1);
 }
 
 // ---------------------------------------------------------------------------
 // Main layer
+
+// Quiet and Timeline: the row holding the countdown and the sun's path. One reading takes the
+// countdown's cell, three take the whole row.
+static void draw_sun_row(GContext *ctx, int now_min, int cy, int y0, int y1) {
+  if (s_reading == RD_THREE) { draw_three(ctx, cy, 18, y0, y1); return; }
+  if (s_reading) {
+    draw_reading(ctx, s_reading, 0, 103, cy, 22);
+    draw_sun_cell(ctx, G.strip_base + 30, 20, now_min);
+  } else {
+    draw_daylight(ctx, now_min);
+  }
+  vrule(ctx, 103, y0, y1);   // countdown | sun path
+}
 
 // Timeline layout: date and weather on top, the time, then the sun strip and the forecast
 // stacked underneath as one "day timeline".
@@ -576,14 +599,13 @@ static void paint_timeline(GContext *ctx, struct tm *tm, int now_min) {
   s_bold7 = s_bold_time;
   lcd_centered(ctx, buf, G.time_w, G.time_h, 5, GRect(0, G.time_y, W, G.time_h));
   s_bold7 = 0;
-  draw_daylight(ctx, now_min);
+  draw_sun_row(ctx, now_min, 145, 124, 165);
   rule(ctx, 0, W, 35);
   rule(ctx, 0, W, 124);
   rule(ctx, 0, W, 165);
-  vrule(ctx, 103, 124, 165);   // countdown | sun path
 
   // forecast, full width
-  const int step = 15, bw = 13, x0 = 11, seg = 4, maxseg = 7, x1 = x0 + 11 * step + bw;
+  const int step = 15, bw = 13, x0 = 11, maxseg = 7, x1 = x0 + 11 * step + bw;
   int off = s_fc_hour < 0 ? -1 : (tm->tm_hour - s_fc_hour + 24) % 24;
   if (off > FC_N - FC_SHOW) off = -1;   // forecast too old: hide it rather than draw shifted hours
   bool rain = false;
@@ -610,25 +632,7 @@ static void paint_timeline(GContext *ctx, struct tm *tm, int now_min) {
     graphics_context_set_stroke_color(ctx, s_fg);
     graphics_draw_circle(ctx, GPoint(x + lw + 9 + hiw + 3, hy + 2), 2);
   }
-  if (off < 0) return;
-  int lo = 255, hi = 0;
-  for (int i = 0; i < FC_SHOW; i++) {
-    int v = s_fc_t[off + i];
-    if (v < lo) lo = v;
-    if (v > hi) hi = v;
-  }
-  for (int i = 0; i < FC_SHOW; i++) {
-    int n = hi == lo ? 3 : 1 + (s_fc_t[off + i] - lo) * (maxseg - 1) / (hi - lo);
-    int x = x0 + i * step;
-    graphics_context_set_fill_color(ctx, is_aura() ? (i == 0 ? s_fg : temp_color(s_fc_t[off + i] - 50))
-                                             : (i == 0 ? s_accent : mix(s_accent, s_bg, 62)));
-    for (int k = 0; k < n; k++) graphics_fill_rect(ctx, GRect(x, base - (k + 1) * seg + 1, bw, seg - 1), 0, GCornerNone);
-    int pop = s_fc_p[off + i];
-    if (pop >= 20) {
-      graphics_context_set_fill_color(ctx, pop >= 50 ? s_fg : mix(s_fg, s_bg, 35));
-      graphics_fill_rect(ctx, GRect(x + 3, base + 4, bw - 6, pop >= 50 ? 4 : 2), 0, GCornerNone);
-    }
-  }
+  fc_bars(ctx, off, x0, step, bw, base, maxseg, 3);
 }
 
 // ---------------------------------------------------------------------------
@@ -694,6 +698,42 @@ static void solar_clock_text(char *b, size_t n, int minutes) {
   else snprintf(b, n, "%d:%02d", h % 12 ? h % 12 : 12, minutes % 60);
 }
 
+// Solar's middle row, its text box starting at `y`: sunrise and sunset, or three readings, or the
+// next of the two with one reading beside it.
+static void solar_row(GContext *ctx, int now_min, int y) {
+  char buf[24];
+  GFont g24b = fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD);
+  const int len = s_sunset - s_sunrise;
+  const bool polar = len <= 0 || len >= 1440;
+  if (s_reading == RD_THREE) { draw_three(ctx, y + 15, 18, y + 1, y + 29); return; }
+  graphics_context_set_text_color(ctx, s_fg);
+  if (s_reading) {
+    draw_reading(ctx, s_reading, 112, W - 112, y + 15, 20);
+    vrule(ctx, 112, y + 1, y + 29);
+    graphics_context_set_text_color(ctx, s_fg);
+    if (polar) {
+      draw_text(ctx, len <= 0 ? "POLAR NIGHT" : "MIDNIGHT SUN", fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD), GRect(0, y + 6, 112, 18), GTextAlignmentCenter);
+      return;
+    }
+    const bool rising = !(now_min >= s_sunrise && now_min < s_sunset);
+    solar_clock_text(buf, sizeof(buf), rising ? s_sunrise : s_sunset);
+    solar_horizon(ctx, 16, y + 6, rising);
+    draw_text(ctx, buf, g24b, GRect(40, y, 70, 30), GTextAlignmentLeft);
+    return;
+  }
+  if (polar) {
+    draw_text(ctx, len <= 0 ? "POLAR NIGHT" : "MIDNIGHT SUN", g24b, GRect(0, y, W, 30), GTextAlignmentCenter);
+    return;
+  }
+  solar_clock_text(buf, sizeof(buf), s_sunrise);
+  solar_horizon(ctx, 6, y + 6, true);
+  draw_text(ctx, buf, g24b, GRect(26, y, 80, 30), GTextAlignmentLeft);
+  solar_clock_text(buf, sizeof(buf), s_sunset);
+  GSize ss = graphics_text_layout_get_content_size(buf, g24b, GRect(0, 0, 100, 30), GTextOverflowModeFill, GTextAlignmentLeft);
+  solar_horizon(ctx, W - 3 - ss.w - 24, y + 6, false);
+  draw_text(ctx, buf, g24b, GRect(W - 3 - ss.w - 2, y, ss.w + 6, 30), GTextAlignmentLeft);
+}
+
 static void paint_solar(GContext *ctx, struct tm *tm, int now_min) {
   char buf[24];
   GFont g14 = fonts_get_system_font(FONT_KEY_GOTHIC_14), g14b = fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD);
@@ -741,18 +781,7 @@ static void paint_solar(GContext *ctx, struct tm *tm, int now_min) {
   rule(ctx, 0, W, 168);
   vrule(ctx, 56, 168, H);
   vrule(ctx, 138, 168, H);
-  graphics_context_set_text_color(ctx, s_fg);
-  if (polar) {
-    draw_text(ctx, len <= 0 ? "POLAR NIGHT" : "MIDNIGHT SUN", g24b, GRect(0, 139, W, 30), GTextAlignmentCenter);
-  } else {
-    solar_clock_text(buf, sizeof(buf), s_sunrise);
-    solar_horizon(ctx, 6, 145, true);
-    draw_text(ctx, buf, g24b, GRect(26, 139, 80, 30), GTextAlignmentLeft);
-    solar_clock_text(buf, sizeof(buf), s_sunset);
-    GSize ss = graphics_text_layout_get_content_size(buf, g24b, GRect(0, 0, 100, 30), GTextOverflowModeFill, GTextAlignmentLeft);
-    solar_horizon(ctx, W - 3 - ss.w - 24, 145, false);
-    draw_text(ctx, buf, g24b, GRect(W - 3 - ss.w - 2, 139, ss.w + 6, 30), GTextAlignmentLeft);
-  }
+  solar_row(ctx, now_min, 139);
 
   // current weather: icon | temperature | high and low, the condition underneath
   if (s_wx_show) {
@@ -789,7 +818,8 @@ static void paint_stack(GContext *ctx, struct tm *tm, time_t now, int now_min) {
   const int w = G.time_w, h = G.time_h, gap = 5;
   // With the sun strip the digits and column sit between the top and its line at y 206; without it
   // they spread over the whole height. e is that extra room.
-  const int e = s_stack_sun ? 0 : 7;
+  const bool strip = s_stack_sun || s_reading == RD_THREE;
+  const int e = strip ? 0 : 7;
   const int x0 = s_stack_left ? 64 : 4;   // digits
   const int line = s_stack_left ? 59 : 140;   // between the digits and the column
   const int ax = s_stack_left ? 0 : line + 1, aw = s_stack_left ? line : W - ax;   // column area
@@ -814,11 +844,13 @@ static void paint_stack(GContext *ctx, struct tm *tm, time_t now, int now_min) {
   lcd14_centered(ctx, d, cx, 8 + e, 20, 2, s_accent);
   lcd14_centered(ctx, s_mdy ? mo : dd, cx, 35 + e, 20, 2, s_fg);
   lcd14_centered(ctx, s_mdy ? dd : mo, cx, 62 + e, 20, 2, s_fg);
-  draw_moon(ctx, cx, 104 + (s_stack_sun ? 0 : 10), 10, now);
-  vrule(ctx, line, 0, s_stack_sun ? 206 : H);
-  rule(ctx, s_stack_left ? 0 : line, s_stack_left ? line : W, s_stack_sun ? 88 : 96);
-  rule(ctx, s_stack_left ? 0 : line, s_stack_left ? line : W, s_stack_sun ? 120 : 132);
-  if (s_stack_sun) rule(ctx, 0, W, 206);
+  if (s_reading && s_reading != RD_THREE) draw_reading(ctx, s_reading, ax, aw, 104 + (strip ? 0 : 10), 18);
+  else draw_moon(ctx, cx, 104 + (strip ? 0 : 10), 10, now);
+  s_ghosts_on = s_ghosts;
+  vrule(ctx, line, 0, strip ? 206 : H);
+  rule(ctx, s_stack_left ? 0 : line, s_stack_left ? line : W, strip ? 88 : 96);
+  rule(ctx, s_stack_left ? 0 : line, s_stack_left ? line : W, strip ? 120 : 132);
+  if (strip) rule(ctx, 0, W, 206);
   if (s_wx_show) {
     graphics_context_set_text_color(ctx, icon_color());
     draw_wx(ctx, s_f_wx, 26, ax, aw, 139 + 2 * e, GTextAlignmentCenter);
@@ -854,8 +886,11 @@ static void paint_stack(GContext *ctx, struct tm *tm, time_t now, int now_min) {
     tri(ctx, x, 186 + 2 * e, true);
     draw_text(ctx, hi, lf, GRect(x + 10, 175 + 2 * e, sh.w + 4, 28), GTextAlignmentLeft);
   }
-  if (s_stack_sun) draw_daylight(ctx, now_min);
+  if (s_reading == RD_THREE) draw_three(ctx, 218, 16, 207, H);
+  else if (s_stack_sun) draw_daylight(ctx, now_min);
 }
+
+#include "quickview.h"
 
 static void canvas_update(Layer *layer, GContext *ctx) {
   time_t now = time(NULL);
@@ -868,13 +903,14 @@ static void canvas_update(Layer *layer, GContext *ctx) {
   graphics_fill_rect(ctx, GRect(0, 0, W, H), 0, GCornerNone);
   s_ghosts_on = s_ghosts;
   s_wx_show = s_wx_ok && (int)now - s_wx_time < WX_STALE_S;
+  if (layer_get_unobstructed_bounds(layer).size.h < H) { paint_quick_view(ctx, tm, now, now_min); return; }
   if (s_layout == 2) { paint_timeline(ctx, tm, now_min); return; }
   if (s_layout == 3) { paint_stack(ctx, tm, now, now_min); return; }
   if (s_layout == 4) { paint_solar(ctx, tm, now_min); return; }
 
   draw_date(ctx, tm, G.mx, G.date_y);
   draw_moon(ctx, W - G.mx - 9, G.date_y + 17, 9, now);
-  draw_daylight(ctx, now_min);
+  draw_sun_row(ctx, now_min, 54, 35, 73);
 
   if (s_time24) snprintf(buf, sizeof(buf), "%02d:%02d", tm->tm_hour, tm->tm_min);
   else snprintf(buf, sizeof(buf), "%d:%02d", tm->tm_hour % 12 ? tm->tm_hour % 12 : 12, tm->tm_min);
@@ -926,7 +962,6 @@ static void canvas_update(Layer *layer, GContext *ctx) {
   rule(ctx, 0, W, 35);              // under the date
   rule(ctx, 0, W, 73);              // above the time
   rule(ctx, 0, W, 160);             // under the time
-  vrule(ctx, 103, 35, 73);          // countdown | sun path
   vrule(ctx, 103, 160, H);          // weather | forecast
 }
 
@@ -966,10 +1001,6 @@ static void first_request(void *data) { request_weather_if_stale(); }
 static void tick_handler(struct tm *t, TimeUnits units) {
   refresh();
   if (t->tm_min % 5 == 0) request_weather_if_stale();
-}
-
-static int tuple_int(Tuple *tp) {
-  return (tp->type == TUPLE_CSTRING) ? atoi(tp->value->cstring) : (int)tp->value->int32;
 }
 
 static void inbox_received_handler(DictionaryIterator *iter, void *context) {
@@ -1023,6 +1054,7 @@ static void inbox_received_handler(DictionaryIterator *iter, void *context) {
   }
 #undef GET_INT
 #undef GET_BOOL
+  readings_inbox(iter);
   refresh();
 }
 
@@ -1083,6 +1115,7 @@ static void load_settings(void) {
   if (persist_exists(PKEY_FC + 2)) persist_read_data(PKEY_FC + 2, s_fc_p, FC_N);
 #undef LOAD_INT
 #undef LOAD_BOOL
+  readings_load();
 }
 
 static void window_load(Window *w) {
@@ -1095,6 +1128,10 @@ static void window_load(Window *w) {
 static void window_unload(Window *w) {
   layer_destroy(s_canvas);
 }
+
+// Timeline Quick View slides over the bottom of the screen: redraw as it moves.
+static void area_changed(AnimationProgress progress, void *context) { layer_mark_dirty(s_canvas); }
+static void area_done(void *context) { layer_mark_dirty(s_canvas); }
 
 static void init(void) {
   s_f_wx  = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_WX_26));
@@ -1112,9 +1149,10 @@ static void init(void) {
   s_batt = battery_state_service_peek();
   connection_service_subscribe((ConnectionHandlers){ .pebble_app_connection_handler = conn_handler });
   battery_state_service_subscribe(batt_handler);
+  unobstructed_area_service_subscribe((UnobstructedAreaHandlers){ .change = area_changed, .did_change = area_done }, NULL);
   app_message_register_inbox_received(inbox_received_handler);
   app_message_register_outbox_failed(outbox_failed_handler);
-  app_message_open(640, 64);   // Clay sends the whole settings dict (incl. search text, city, coordinates); keep headroom
+  app_message_open(768, 64);   // Clay sends the whole settings dict (incl. search text, city, coordinates); keep headroom
   app_timer_register(3000, first_request, NULL);   // once the phone's JS has had time to start
 }
 
@@ -1122,6 +1160,7 @@ static void deinit(void) {
   tick_timer_service_unsubscribe();
   connection_service_unsubscribe();
   battery_state_service_unsubscribe();
+  unobstructed_area_service_unsubscribe();
   window_destroy(s_window);
   fonts_unload_custom_font(s_f_wx);
   fonts_unload_custom_font(s_f_wx36);

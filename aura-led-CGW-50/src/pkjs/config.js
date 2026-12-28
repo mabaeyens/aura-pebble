@@ -28,6 +28,9 @@ var PRESET_OPTIONS = [
   { "label": "Aura (colours follow the temperature)", "value": "13" }
 ];
 
+// The optional weather readings, shown as a symbol and a value; ids match the C.
+var READINGS = [{ "label": "Chance of rain", "value": "1" }, { "label": "UV index", "value": "2" }, { "label": "Air quality", "value": "3" }, { "label": "Wind", "value": "4" }, { "label": "Gusts", "value": "5" }];
+
 // The weather location is a worldwide city search (SEARCH), not a fixed list:
 // the typeahead in index.js queries the keyless Open-Meteo geocoder and fills
 // CITY / LAT / LON on tap. USE_GPS off means "use the searched city / manual
@@ -72,6 +75,13 @@ module.exports = [
     "items": [
       { "type": "heading", "defaultValue": "Weather" },
       { "type": "toggle", "messageKey": "UNITS", "label": "Fahrenheit", "defaultValue": false },
+      { "type": "select", "messageKey": "READING", "label": "Extra reading", "defaultValue": "0",
+        "options": [{ "label": "None", "value": "0" }].concat(READINGS, [{ "label": "Three side by side", "value": "6" }]) },
+      { "type": "select", "messageKey": "SLOT1", "label": "Left", "defaultValue": "1", "options": READINGS },
+      { "type": "select", "messageKey": "SLOT2", "label": "Middle", "defaultValue": "4", "options": READINGS },
+      { "type": "select", "messageKey": "SLOT3", "label": "Right", "defaultValue": "2", "options": READINGS },
+      { "type": "select", "messageKey": "WIND_UNIT", "label": "Wind unit", "defaultValue": "0",
+        "options": [{ "label": "km/h", "value": "0" }, { "label": "mph", "value": "1" }, { "label": "m/s", "value": "2" }] },
       { "type": "toggle", "messageKey": "USE_GPS", "label": "Use phone location", "defaultValue": true },
       { "type": "input", "messageKey": "SEARCH", "label": "Search a city",
         "attributes": { "placeholder": "e.g. Tokyo, Teruel", "autocomplete": "off" } },
@@ -87,7 +97,7 @@ module.exports = [
     "items": [
       { "type": "heading", "defaultValue": "Credits" },
       { "type": "text", "defaultValue": "Inspired by the Casio CGW-50 Cosmo Phase. An independent, non-commercial tribute, not affiliated with or endorsed by Casio." },
-      { "type": "text", "defaultValue": "Digit rendering adapted from PT2-LCD221 by Kicou (MIT). Segment shapes from the 7-Segment font by Jan Bobrowski and DSEG14 by Keshikan (SIL OFL 1.1). Weather icons by Erik Flowers (SIL OFL 1.1). Weather data by Open-Meteo.com (CC BY 4.0)." }
+      { "type": "text", "defaultValue": "Digit rendering adapted from PT2-LCD221 by Kicou (MIT). Segment shapes from the 7-Segment font by Jan Bobrowski and DSEG14 by Keshikan (SIL OFL 1.1). Weather icons by Erik Flowers (SIL OFL 1.1). Weather data by Open-Meteo.com (CC BY 4.0). Air quality from the Copernicus Atmosphere Monitoring Service (CAMS)." }
     ]
   },
   {

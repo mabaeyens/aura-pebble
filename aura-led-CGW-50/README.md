@@ -10,15 +10,23 @@ Thin separator lines split the blocks in every layout. The "Separator lines betw
 
 ## Settings
 
-The settings page (Clay) shows a live preview and sets the layout, a colour theme (your own colours, one of six fixed ones, or Aura, where the accent and the forecast bars take the colour of the temperature), the mode (automatic, always day, always night), the background and digit colours for day and night and the accent colour, each picked from the full 64-colour Pebble palette (or the automatic sky colour by hour for the accent), the date lettering (14-segment LCD, dot matrix, bold dots or Gothic), thin or bold strokes chosen separately for the time, the date, the sunrise and sunset countdown and the temperature, 24 hour or 12 hour time, day-month or month-day, the unlit LCD segments, units, and the weather location (a worldwide city search, manual coordinates or the phone's GPS). If a colour choice leaves almost no contrast, the digits fall back to black or white so the time always stays readable.
+The settings page (Clay) shows a live preview and sets the layout, a colour theme (your own colours, one of six fixed ones, or Aura, where the accent and the forecast bars take the colour of the temperature), the mode (automatic, always day, always night, or day between two times you set), the background and digit colours for day and night and the accent colour, each picked from the full 64-colour Pebble palette (or the automatic sky colour by hour for the accent), the date lettering (14-segment LCD, dot matrix, bold dots or Gothic), thin or bold strokes chosen separately for the time, the date, the sunrise and sunset countdown and the temperature, 24 hour or 12 hour time, day-month or month-day, the unlit LCD segments, units, and the weather location (a worldwide city search, manual coordinates or the phone's GPS). If a colour choice leaves almost no contrast, the digits fall back to black or white so the time always stays readable.
+
+## Extra readings
+
+One weather reading, or three side by side, each a symbol and a value: chance of rain (the highest of this hour and the next two), UV index, European air quality, wind (an arrow pointing where it blows) and gusts (a windsock), with wind in km/h, mph or m/s. They are off by default. In Quiet and Timeline one reading takes the sunset countdown's place and three take the countdown and the sun path's; in Stack one takes the moon's place and three the sun line's; in Solar one sits beside the next of sunrise and sunset and three take their row. In the Aura theme and with your own colours each symbol takes the colour of its value; the six fixed themes keep their accent.
+
+## Timeline Quick View
+
+When Quick View covers the bottom of the screen, each layout moves to a shorter arrangement: Quiet and Timeline drop the sunset countdown and the sun path, Stack shrinks its digits and drops the moon and the sun line, and Solar drops the sun path. The chosen readings stay.
 
 ## Data
 
-Weather, forecast and sun times come from [Open-Meteo](https://open-meteo.com), with no API key. Weather data by Open-Meteo.com, licensed CC BY 4.0.
+Weather, forecast and sun times come from [Open-Meteo](https://open-meteo.com), with no API key. Weather data by Open-Meteo.com, licensed CC BY 4.0. Air quality, asked for only when it is one of the readings and at most once an hour, comes from the Copernicus Atmosphere Monitoring Service (CAMS) through Open-Meteo.
 
 ## Privacy
 
-The watch has no internet. The phone sends your location to Open-Meteo to get the weather: the phone's GPS position rounded to two decimals (about 1 km), or the city you picked in the settings. City searches in the settings page are sent to Open-Meteo's geocoder as you type. The face declares exactly the permissions it uses, and the Pebble app asks you to approve them: Internet to `api.open-meteo.com` (the forecast, required), Internet to `geocoding-api.open-meteo.com` (city search in the settings, optional) and Location (the phone's position for the weather where you are, optional: without it, pick a city in the settings). The permission prompts need the Pebble phone app 2.0.0 or later. Nothing else leaves the phone, there are no accounts, no analytics and no API keys, and the face stores its settings only on the phone and the watch.
+The watch has no internet. The phone sends your location to Open-Meteo to get the weather: the phone's GPS position rounded to two decimals (about 1 km), or the city you picked in the settings. City searches in the settings page are sent to Open-Meteo's geocoder as you type. The face declares exactly the permissions it uses, and the Pebble app asks you to approve them: Internet to `api.open-meteo.com` (the forecast, required), Internet to `geocoding-api.open-meteo.com` (city search in the settings, optional), Internet to `air-quality-api.open-meteo.com` (air quality, optional) and Location (the phone's position for the weather where you are, optional: without it, pick a city in the settings). The permission prompts need the Pebble phone app 2.0.0 or later. Nothing else leaves the phone, there are no accounts, no analytics and no API keys, and the face stores its settings only on the phone and the watch.
 
 ## Design origin
 

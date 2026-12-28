@@ -20,6 +20,10 @@ Inspired by the Casio CGW-50 "Cosmo Phase". An independent, non-commercial tribu
 
 Credits: digit rendering adapted from PT2-LCD221 by Kicou (MIT); segment shapes from the 7-Segment font by Jan Bobrowski and DSEG14 by Keshikan, and Weather Icons by Erik Flowers (all SIL OFL 1.1); weather data by Open-Meteo.com (CC BY 4.0).
 
+## Release notes (1.11.0)
+
+Pick an extra weather reading, or three side by side: chance of rain, UV index, air quality, wind (an arrow pointing where it blows) and gusts, with wind in km/h, mph or m/s. All four layouts now make room for Timeline Quick View. A new mode keeps the day colours between two times you set. The default face looks as before; the readings are off until you choose one.
+
 ## Release notes (1.10.2)
 
 Weather is not fetched again every time you return to the face, and the watch now asks the phone for it when its data gets old.
