@@ -2,6 +2,8 @@
 
 ## Done
 
+- 2026-12-28 Aura AEMET listing: Aura icons, a generic banner with no watch screens, and a description line saying the screenshots show Pebble's own Weather app.
+- 2026-12-28 Essential (not released): every symbol redrawn with pebble-fctx, rain, UV, air quality, wind and gust readings, and the calendar date centred on its ink. The sun and moon sit 1px higher in the round LCD mockup.
 - 2026-12-28 Published Aura AEMET 0.1.0, the weather provider plugin for Spain: https://apps.repebble.com/bd45eabbb9874367905eaed4. Screenshots taken on the watch.
 
 - 2026-12-28 Updated the live Aura LCD and Aura Pixel descriptions with `pebble app-update` (four layouts and the dotted sun arc for LCD, the new bottom rows for both). Published Aura Pixel 1.6.0 from its own repo.
@@ -88,7 +90,11 @@
 
 - Decide whether to publish for Round 2 owners: it needs the real gabbro build first (layouts in the faces, round settings previews, `@rebble/clay`, round screenshots).
 - Real-watch check of Aura LCD 1.11.0: the air quality permission, the weather readings, Quick View in each layout, day between set times, the settings page, and weather after the update.
-- **Next:** upload the Aura AEMET banner (`docs/store/aemet-banner.png`) from the dashboard. check the two plugin features on the real Time 2 (packages in iCloud Downloads). Aura AEMET serves Madrid on the phone with a real key (2026-12-28); still to check: a location outside Spain and several locations. Essential phone readings: set complications in the Pebble app, set slots to "Phone reading", check the values update and the settings preview. Then decide on releasing each (`docs/PLUGINS.md`). Essential also has a weather source setting now (Open-Meteo or the phone's provider): check it on the watch with Aura AEMET chosen, the settings page, and the fallback. Then the same for Pixel and LCD. All the Essential symbols are redrawn with anti-aliased curves (pebble-fctx), the shoe and calendar included: check them, redraw time and battery on the watch, look at the settings preview on the phone, and confirm CloudPebble builds with the new dependency before release. Essential also has the readings from Pixel and LCD as slot choices (rain, UV, air quality, wind, gusts): check them on the watch, including the air quality permission, and add them to the listing description at release. Seen working on the watch (2026-12-28): Aura AEMET asked from Essential, wind direction, wind in km/h and gusts.
+- **Next:** check Essential on the real Time 2, then decide on releasing it: the new symbols (redraw time, battery, settings preview), the weather source setting (Open-Meteo or the phone's provider, settings page, fallback), the "Phone reading" slots, and the rain, UV, air quality, wind and gust readings (air quality permission, listing description). Confirm CloudPebble builds with the pebble-fctx dependency.
+- Upload the Aura AEMET banner (`docs/store/aemet-banner.png`) from the dashboard, if plugin listings have a banner field.
+- Aura AEMET: still to check a location outside Spain and several locations.
+- Offer the phone's weather provider in LCD and Pixel too.
+- Once Essential and LCD are published with the provider support, take screenshots from both with AEMET data for the plugin's banner and listing.
 - Aura Sky and Cityscape: AEMET wind gust fixed in `windAt` (it was always zero), checked against saved forecasts and both build. Needs a release of each, and a look on the watch with AEMET selected.
 - Aura Sky and Cityscape AEMET calls, compared with what `aura-apps` learned: the key is only sent in the URL (some keys are only accepted in a header), there is no shared request budget or back-off after a 429 or a rejected key, and no warning before the 3 month expiry. The plugin handles all four.
 - Round 2: try `pebble-fctx` from PBLKit for arcs and curved text before drawing them by hand.
@@ -114,6 +120,8 @@
 
 ## Notes
 
+- Plugins are not only for the system: faces and apps read their data from PKJS (`Pebble.subscribeToSource`) and pass it to the watch over AppMessage. Without naming a plugin, a face gets the preferred source picked in the Pebble app for that item, else a built-in one.
+- Plugin store art does not show Pebble's own screens as if they were mine.
 - PebbleOS redraws the whole window on any layer_mark_dirty, so splitting a face into layers saves no battery. Redraw less often instead: skip unchanged labels, draw once per data refresh.
 - `pebble publish --pbw <file>` uploads an already built bundle without booting the emulator or adding a GIF to the listing.
 - **Aura LCD settings preview is built from emulator captures.** `src/pkjs/preview-data.js` holds one image per layout variant (black on white, pure red accent, `pebble screenshot --no-correction`), and the page recolours them. A layout change means retaking them, and the separator line rectangles in `index.js` must match the C.

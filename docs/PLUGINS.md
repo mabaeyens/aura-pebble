@@ -31,9 +31,9 @@ A plugin serving `weather/location` can be chosen as the watch's weather provide
 - Older phone apps would show nothing in that slot.
 - The [complication face example](https://github.com/coredevices/pebble-apps/tree/main/complication-face) already does this end to end.
 
-### 3. Faces reading the weather plugin instead of Open-Meteo: no
+### 3. Faces reading the weather plugin instead of Open-Meteo: only as a setting
 
-The user would get their preferred provider, but the built-in shape has no air quality and no gusts, and its condition codes have no thunderstorm or fog, so LCD readings and storm icons would regress. It also turns Location into a required permission and drops phone apps older than 2.0.0. Keep Open-Meteo.
+The user would get their preferred provider, but the built-in shape has no air quality and no gusts, and its condition codes have no thunderstorm or fog, so LCD readings and storm icons would regress. It also turns Location into a required permission and drops phone apps older than 2.0.0. Open-Meteo stays the default; Essential offers the provider as a setting.
 
 ## The rest of the update
 
