@@ -1,6 +1,6 @@
 """Aura LCD listing banner (720 x 320): the icon's sky gradient and dot field, the name, and two watches.
 
-Writes ../../docs/store/cgw50-banner.png from three store screenshots: cgw50-night.png, cgw50-weather-clean.png and cgw50-banner-stack.png.
+Writes ../../docs/store/cgw50-banner.png from two store screenshots: cgw50-banner-day.png and cgw50-banner-night.png.
 The title is DSEG14 Classic Bold (SIL OFL, fonts/) with no unlit segments; the rest is Liberation Sans Bold (SIL OFL), borrowed from aura-analog/resources/fonts.
 Run: uv run --with pillow tools/make_banner.py
 """
@@ -37,7 +37,7 @@ def background():
     return img
 
 
-def watch(shot, scale=0.68):
+def watch(shot, scale=0.75):
     s = Image.open(STORE / shot).convert("RGB")
     s = s.resize((round(s.width * scale * SS), round(s.height * scale * SS)), Image.LANCZOS)
     pad = 10 * SS
@@ -64,9 +64,10 @@ def lcd_text(img, text, x, y, font, pitch=36, thicken=1):
 
 def main():
     img = background().convert("RGBA")
-    # drawn back to front: dark red, deep blue, then white and navy on top
-    shots = [watch("cgw50-banner-stack.png"), watch("cgw50-night.png"), watch("cgw50-weather-clean.png")]
-    for body, x, y in zip(shots, (558, 322, 440), (62, 78, 30)):
+    shots = [watch("cgw50-banner-day.png"), watch("cgw50-banner-night.png")]
+    for body, x in zip(shots, (350, 532)):
+        y = (H - body.height / SS) / 2   # the same space above and below
+        y = round(y)
         shadow = Image.new("RGBA", img.size, (0, 0, 0, 0))
         ImageDraw.Draw(shadow).rounded_rectangle(
             [x * SS + 4 * SS, y * SS + 10 * SS, x * SS + body.width + 4 * SS, y * SS + body.height + 10 * SS],
