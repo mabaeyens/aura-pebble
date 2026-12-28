@@ -14,7 +14,12 @@ var SLOT_OPTIONS = [
   { "label": "Battery", "value": "3" },
   { "label": "Day of week", "value": "4" },
   { "label": "Weather", "value": "5" },
-  { "label": "Phone reading", "value": "6" }
+  { "label": "Phone reading", "value": "6" },
+  { "label": "Chance of rain", "value": "7" },
+  { "label": "UV index", "value": "8" },
+  { "label": "Air quality", "value": "9" },
+  { "label": "Wind", "value": "10" },
+  { "label": "Wind gusts", "value": "11" }
 ];
 
 var COLOR_OPTIONS = [
@@ -78,6 +83,11 @@ module.exports = [
     "items": [
       { "type": "heading", "id": "HD_WEATHER", "defaultValue": "Weather" },
       { "type": "toggle", "messageKey": "UNITS", "label": "Fahrenheit", "defaultValue": false },
+      { "type": "select", "messageKey": "WX_SOURCE", "label": "Source", "defaultValue": "0",
+        "options": [ { "label": "Open-Meteo", "value": "0" }, { "label": "Phone's weather", "value": "1" } ],
+        "description": "Phone's weather is the provider chosen in the Pebble app, such as Aura AEMET, for your first weather location. Open-Meteo is used if it gives nothing, and for gusts and air quality, which the phone does not have." },
+      { "type": "select", "messageKey": "WIND_UNIT", "label": "Wind in", "defaultValue": "0",
+        "options": [ { "label": "km/h", "value": "0" }, { "label": "mph", "value": "1" }, { "label": "m/s", "value": "2" } ] },
       { "type": "toggle", "messageKey": "USE_GPS", "label": "Use phone location", "defaultValue": true },
       { "type": "input", "messageKey": "SEARCH", "label": "Search a city",
         "attributes": { "placeholder": "e.g. Tokyo, Teruel", "autocomplete": "off" } },
@@ -92,8 +102,8 @@ module.exports = [
     "type": "section",
     "items": [
       { "type": "heading", "defaultValue": "Credits" },
-      { "type": "text", "defaultValue": "A homage to Essential by Kiezel, with the shoe icon reproduced from it. All the code is original. Not affiliated with or endorsed by Kiezel." },
-      { "type": "text", "defaultValue": "LECO 1976 by Samuel Čarnoký. Weather data by Open-Meteo.com (CC BY 4.0)." }
+      { "type": "text", "defaultValue": "A homage to Essential by Kiezel, with the shoe and calendar icons redrawn after it. All the code is original. Not affiliated with or endorsed by Kiezel." },
+      { "type": "text", "defaultValue": "Symbols drawn with pebble-fctx by J. R. Mobley and Eduardo Chiaro. LECO 1976 by Samuel Čarnoký. Weather data by Open-Meteo.com (CC BY 4.0). Air quality from the Copernicus Atmosphere Monitoring Service (CAMS)." }
     ]
   },
   {
