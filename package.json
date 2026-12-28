@@ -7,6 +7,7 @@
   ],
   "private": true,
   "dependencies": {
+    "@pblkit/pebble-fctx": "2.1.0",
     "pebble-clay": "^1.0.4"
   },
   "pebble": {
@@ -29,6 +30,16 @@
         },
         "reason": "To get the weather forecast",
         "required": true
+      },
+      {
+        "name": "Internet",
+        "parameters": {
+          "domains": [
+            "air-quality-api.open-meteo.com"
+          ]
+        },
+        "reason": "To show the air quality",
+        "required": false
       },
       {
         "name": "Internet",
@@ -69,6 +80,7 @@
       "TIMECOLOR",
       "REFRESH",
       "UNITS",
+      "WX_SOURCE",
       "SEARCH",
       "CITY",
       "USE_GPS",
@@ -77,6 +89,13 @@
       "WX_TEMP",
       "WX_CODE",
       "WX_OK",
+      "WX_RAIN",
+      "WX_UV",
+      "WX_AQI",
+      "WX_WIND",
+      "WX_GUSTS",
+      "WX_DIR",
+      "WIND_UNIT",
       "REQUEST",
       "PH1",
       "PH2",
@@ -90,11 +109,6 @@
     ],
     "resources": {
       "media": [
-        {
-          "type": "bitmap",
-          "name": "IMG_SHOE",
-          "file": "images/shoe.png"
-        },
         {
           "type": "font",
           "name": "FONT_LECO_28",
