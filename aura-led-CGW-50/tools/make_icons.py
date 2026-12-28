@@ -68,6 +68,12 @@ def master(size=1024):
     x0, y0 = (n - bw) / 2 - bh * SHEAR / 2 + n * 0.01, (n - bh) / 2
     lit, unlit = seg_polys(x0, y0, bw, bh, t)
     cy = y0 + bh / 2
+    # centre on the lit ink: the unlit bottom bar and the slant would otherwise push the A off
+    xs, ys = zip(*[pt for p in lit for pt in shear(p, cy)])
+    dx, dy = (n - min(xs) - max(xs)) / 2, (n - min(ys) - max(ys)) / 2
+    lit = [[(a + dx, b + dy) for a, b in p] for p in lit]
+    unlit = [[(a + dx, b + dy) for a, b in p] for p in unlit]
+    cy += dy
     layer = Image.new("RGBA", (n, n), (0, 0, 0, 0))
     ld = ImageDraw.Draw(layer)
     for p in unlit:
@@ -98,6 +104,11 @@ def menu_icon(size=25):
     x0, y0 = (n - bw) / 2 - bh * SHEAR / 2, (n - bh) / 2
     lit, _ = seg_polys(x0, y0, bw, bh, t)
     cy = y0 + bh / 2
+    # centre on the lit ink
+    xs, ys = zip(*[pt for p in lit for pt in shear(p, cy)])
+    dx, dy = (n - min(xs) - max(xs)) / 2, (n - min(ys) - max(ys)) / 2
+    lit = [[(a + dx, b + dy) for a, b in p] for p in lit]
+    cy += dy
     # clear the dots under the A so it stays readable, then draw it
     clear = Image.new("L", (n, n), 0)
     cd = ImageDraw.Draw(clear)
