@@ -180,18 +180,22 @@ function pInt(s) { var n = parseInt(s, 10); return isNaN(n) ? 0 : n; }
 function windKmh(kmh, isMetric) { return isMetric ? kmh : Math.round(kmh * 0.621); }
 
 // Wind at hour `hh` from AEMET horaria, tolerating both the older `viento`
-// [{direccion, velocidad, periodo}] and the newer `vientoAndRachaMax`
-// [{direccion:[], velocidad:[], value (gust), periodo}] shapes.
+// [{direccion, velocidad, periodo}] and the newer `vientoAndRachaMax` shapes.
+// The newer one has two entries per hour: {direccion:[], velocidad:[], periodo}
+// for the wind and {value, periodo} for the gust.
 function windAt(day, hh) {
   var arr = day.vientoAndRachaMax || day.viento || [];
+  var out = { spd: 0, dir: '', gust: 0 };
   for (var i = 0; i < arr.length; i++) {
-    if (arr[i].periodo !== hh) continue;
     var v = arr[i];
-    var spd = Array.isArray(v.velocidad) ? v.velocidad[0] : v.velocidad;
-    var dir = Array.isArray(v.direccion) ? v.direccion[0] : v.direccion;
-    return { spd: pInt(spd), dir: dir, gust: pInt(v.value) };
+    if (v.periodo !== hh) continue;
+    if (v.velocidad !== undefined) {
+      out.spd = pInt(Array.isArray(v.velocidad) ? v.velocidad[0] : v.velocidad);
+      out.dir = Array.isArray(v.direccion) ? v.direccion[0] : v.direccion;
+    }
+    if (v.value !== undefined) out.gust = pInt(v.value);
   }
-  return { spd: 0, dir: '', gust: 0 };
+  return out;
 }
 
 // Index an AEMET hourly array ({value, periodo}) by its two-digit hour periodo.
