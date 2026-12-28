@@ -976,7 +976,7 @@ BODIES = {
     ray(ctx, half, 116, 130, 3, gcolor_legible_over(DAY_RING));
     ray(ctx, 360 - half, 116, 130, 3, gcolor_legible_over(DAY_RING));
   }
-  GPoint at = polar(((now_min - noon) / 4 + 720) % 360, 123);
+  GPoint at = polar(((now_min - noon) / 4 + 720) % 360, 124);
   graphics_context_set_fill_color(ctx, GColorBlack);
   graphics_fill_circle(ctx, at, 6);
   graphics_context_set_fill_color(ctx, day ? GColorYellow : GColorWhite);
