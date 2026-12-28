@@ -558,6 +558,7 @@ static void face_update_proc(Layer *layer, GContext *ctx) {
     text_w[i] = graphics_text_layout_get_content_size(
         label[i], font[i], GRect(0, 0, w, 40), GTextOverflowModeFill, GTextAlignmentLeft).w;
     int right;
+    if (s_slot[i] == C_DAY) text_w[i] += 1;   // drawn twice, a pixel apart
     label_bearings(s_slot[i], label[i], &left[i], &right);
     ink[i] = text_w[i] - left[i] - right;
     int icon_w = icon_width(s_slot[i], i);
@@ -574,8 +575,14 @@ static void face_update_proc(Layer *layer, GContext *ctx) {
     draw_comp(ctx, s_slot[i], i, at + width[i] / 2);
     graphics_context_set_text_color(ctx, label_color());
     graphics_draw_text(ctx, label[i], font[i],
-                       GRect(at + (width[i] - ink[i]) / 2 - left[i], LABEL_Y, text_w[i] + 2, 32),
+                       GRect(at + (width[i] - ink[i]) / 2 - left[i], LABEL_Y + (s_slot[i] == C_DAY), text_w[i] + 2, 32),
                        GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    // At the numbers' height the bundled font's strokes are a pixel thinner than theirs.
+    if (s_slot[i] == C_DAY) {
+      graphics_draw_text(ctx, label[i], font[i],
+                         GRect(at + (width[i] - ink[i]) / 2 - left[i] + 1, LABEL_Y + (s_slot[i] == C_DAY), text_w[i] + 2, 32),
+                         GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    }
   }
 
   v_close();
@@ -777,7 +784,7 @@ static void window_unload(Window *window) {
 static void init(void) {
   s_f_num  = fonts_get_system_font(FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM);
   s_f_date = fonts_get_system_font(FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM);
-  s_f_day  = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_LECO_28));
+  s_f_day  = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_LECO_25));
   s_f_time = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_LECO_TIME_68));
 
   load_settings();
