@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aura AEMET</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 16px/1.5 -apple-system, sans-serif; margin: 0; padding: 20px; }
+    input, button { font: inherit; width: 100%; box-sizing: border-box; padding: 12px; margin-top: 10px; border-radius: 8px; }
+    input { border: 1px solid #888; }
+    button:disabled { opacity: 0.5; }
+    button { border: 0; background: #2563eb; color: #fff; }
+    small { display: block; margin-top: 16px; opacity: 0.7; }
+  </style>
+</head>
+<body>
+  <p>Weather in Spain from AEMET. Get a free API key at opendata.aemet.es ("Obtener API key"; keys expire every 3 months), paste it here, then choose Aura AEMET in Settings, Weather, Weather provider.</p>
+  <input id="key" type="password" placeholder="AEMET API key" autocomplete="off" autocapitalize="off">
+  <button id="save">Save</button>
+  <p id="status"></p>
+  <small>Locations outside Spain keep Pebble's own forecast. Saving an empty key removes it. Source: AEMET. Independent, not affiliated with AEMET.</small>
+  <script>
+    // Not `status`: window.status already exists and turns the element into a string.
+    var note = document.getElementById('status');
+    var save = document.getElementById('save');
+    save.disabled = true;
+    note.textContent = 'Connecting…';
+    function failed(e) {
+      note.textContent = 'The plugin did not answer: ' + ((e && (e.message || e.code)) || e);
+    }
+    Pebble.addEventListener('ready', async function (e) {
+      if (e.target !== 'plugin') return;
+      save.disabled = false;
+      try {
+        var reply = await Pebble.sendMessage('plugin', { type: 'status' });
+        note.textContent = (reply.hasKey ? 'A key is saved. ' + (reply.expiry || '') : 'No key saved yet.') + ' ' + (reply.last || '');
+      } catch (err) {
+        failed(err);
+      }
+    });
+    save.addEventListener('click', async function () {
+      save.disabled = true;
+      note.textContent = 'Checking…';
+      try {
+        var reply = await Pebble.sendMessage('plugin', { type: 'save', key: document.getElementById('key').value });
+        note.textContent = reply.text;
+      } catch (err) {
+        failed(err);
+      }
+      save.disabled = false;
+    });
+  </script>
+</body>
+</html>

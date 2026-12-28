@@ -1,0 +1,20 @@
+#
+# A plugin-only pbw: the plugin's script and its settings page, nothing to install on the watch.
+#
+top = '.'
+out = 'build'
+
+
+def options(ctx):
+    ctx.load('pebble_sdk')
+
+
+def configure(ctx):
+    ctx.load('pebble_sdk')
+
+
+def build(ctx):
+    ctx.load('pebble_sdk')
+    if ctx.exec_command(['node', 'build.js'], cwd=ctx.path.abspath()):
+        ctx.fatal('build.js failed')
+    ctx.pbl_bundle(binaries=[])

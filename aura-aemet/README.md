@@ -1,0 +1,14 @@
+# Aura AEMET
+
+A Pebble plugin that serves weather in Spain from [AEMET](https://opendata.aemet.es), the Spanish met office. Choose it under Settings, Weather, Weather provider, and the watch's Weather app, timeline and plugin-aware watchfaces use AEMET data. Needs the Pebble app 2.0.0 or later. Not published yet.
+
+- Get a free AEMET OpenData API key and paste it on the plugin's settings page. It stays on the phone, in encrypted storage.
+- It serves your Pebble weather locations that are in Spain. Others keep Pebble's own forecast.
+- Forecasts are cached for an hour, and served for up to 12 hours while AEMET is unreachable.
+- AEMET allows 50 requests a minute per key, shared with any other app using it, so the plugin stops at 30. It waits 10 minutes after a 429 and an hour after a rejected key.
+- AEMET keys expire every 3 months. The settings page shows the date and warns a week before.
+- Pebble's condition codes have no thunderstorm or fog: storms are sent as heavy rain and fog as cloudy, with the right condition text.
+
+`npm test` builds the script and runs the tests against AEMET fixtures. `pebble build` produces the plugin-only `.pbw`. The build joins `src/lib/` and the municipality table from `aura-sky` into the one script a plugin ships.
+
+Source of the data: AEMET. Independent, not affiliated with or endorsed by AEMET.

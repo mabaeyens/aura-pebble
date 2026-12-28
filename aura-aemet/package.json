@@ -1,0 +1,76 @@
+{
+  "name": "aura-aemet",
+  "author": "mabaeyens",
+  "version": "0.1.0",
+  "scripts": {
+    "test": "node build.js && node --test test/*.test.js"
+  },
+  "pebble": {
+    "displayName": "Aura AEMET",
+    "uuid": "8e2d4c61-7b0a-4f39-a5d8-1c93e6b2f704",
+    "sdkVersion": "3",
+    "projectType": "plugin",
+    "usesPermissions": [
+      {
+        "name": "Internet",
+        "parameters": {
+          "domains": [
+            "opendata.aemet.es"
+          ]
+        },
+        "reason": "To get the forecast from AEMET",
+        "required": true
+      },
+      {
+        "name": "Location",
+        "reason": "To find the forecast for where you are and your weather locations",
+        "required": true
+      }
+    ],
+    "plugin": {
+      "description": "Weather in Spain from AEMET, the Spanish met office, for your weather locations. Needs your own free AEMET OpenData API key. Independent, not affiliated with AEMET. Source: AEMET.",
+      "script": "src/plugin/index.js",
+      "sources": [
+        {
+          "category": "weather",
+          "items": [
+            "location"
+          ],
+          "properties": {
+            "name": ["shortText"],
+            "temperature": ["shortText", "longText", "numericValue"],
+            "feels_like": ["shortText", "longText", "numericValue"],
+            "high": ["shortText", "longText", "numericValue"],
+            "low": ["shortText", "longText", "numericValue"],
+            "condition": ["shortText", "longText"],
+            "condition_code": ["longText"],
+            "uv_index": ["numericValue", "shortText"],
+            "precipitation": ["numericValue", "shortText"],
+            "humidity": ["numericValue", "shortText"],
+            "wind_speed": ["numericValue", "shortText"],
+            "wind_direction": ["numericValue"],
+            "utc_offset": ["numericValue"],
+            "sunrise": ["timestamp"],
+            "sunset": ["timestamp"],
+            "hourly_temperature": ["series.numericValue", "series.shortText"],
+            "hourly_condition": ["series.shortText", "series.longText"],
+            "hourly_condition_code": ["series.longText"],
+            "hourly_precipitation": ["series.numericValue"],
+            "hourly_precipitation_amount": ["series.numericValue"],
+            "daily_high": ["series.numericValue", "series.shortText"],
+            "daily_low": ["series.numericValue", "series.shortText"],
+            "daily_condition": ["series.shortText", "series.longText"],
+            "daily_condition_code": ["series.longText"],
+            "daily_precipitation": ["series.numericValue"],
+            "daily_sunrise": ["series.timestamp"],
+            "daily_sunset": ["series.timestamp"]
+          },
+          "callerPermissions": ["Location"],
+          "supportsMultiple": true,
+          "suggestedRefreshIntervalSec": 1800
+        }
+      ]
+    },
+    "configPage": "src/config.html"
+  }
+}
