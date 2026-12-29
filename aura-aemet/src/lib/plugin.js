@@ -108,7 +108,7 @@ function expiryText(key) {
   if (!at) return '';
   var day = new Date(at).toISOString().slice(0, 10);
   if (at <= Date.now()) return 'Your key expired on ' + day + '. Request a new one at opendata.aemet.es.';
-  var soon = at - Date.now() < 7 * 24 * HOUR_MS;
+  var soon = at - Date.now() < 21 * 24 * HOUR_MS;
   return 'Your key expires on ' + day + (soon ? '. Request a new one at opendata.aemet.es.' : '.');
 }
 
