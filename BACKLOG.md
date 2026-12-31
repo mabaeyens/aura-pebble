@@ -2,6 +2,7 @@
 
 ## Done
 
+- [2026-12-31] Alloy Health guide fix sent upstream as coredevices/sdk-docs#43: `Health.metric.get()` returns 0 for running totals such as steps and calories, so the guide now reads totals with `query()`. Tested in the emery emulator and on a Pebble Time 2 (PebbleOS 4.48.4).
 - [2026-12-28] askmira.es updated for today's releases, with new Aura Pebble privacy and support pages under /aura/pebble/ (EN and ES).
 - [2026-12-28] Sky (not released): the hills now reach the right edge, where a one pixel line showed. pblkit tried for Sky shapes and dropped: the SDK already smooths circles, so it adds nothing in Sky or Cityscape.
 - [2026-12-28] Published LCD 1.12.1: a picked city is kept with Same as the Weather app. New two-face banner, to upload on the dashboard.
@@ -94,6 +95,8 @@
 - 2026-09-01 aura-essential built: three-block Essential replica with three configurable complications, LECO time and numeric labels, bitmap shoe icon, Clay settings, and the Open-Meteo weather bridge.
 
 ## Pending
+- coredevices/sdk-docs#43: waiting for a maintainer to approve the workflows and review. An issue on Moddable about changing `get()` itself waits for a response there.
+- Publish a new Aura AEMET plugin version so the key renewal warning starts 3 weeks before expiry (the published one still warns at 7 days).
 
 - Banners uploaded on 2026-12-28. The public store API showed only the Pixel one right after: check that Essential and LCD show theirs on the dashboard and store pages.
 - Real-watch check of Essential 1.9.1, LCD 1.12.1 and Pixel 1.7.1: the weekday size on Essential, and a picked city staying with Same as the Weather app (Pixel keeps its name on the date row).
@@ -127,6 +130,7 @@
 - Idea, separate Mac project outside this repo: a Swift menu-bar app that locks the Mac when the Pebble leaves range and wakes the display when it returns, using CoreBluetooth RSSI. First step is a scan test to see whether the Mac can see the Pebble as a stable device, since it pairs with the phone through the Core Devices app and may rotate its address. If not, relay through the phone. Unlocking the login screen has no public macOS API, so it would mean typing a Keychain-stored password with synthesized key events (Accessibility permission, fragile, as MacID and NearLock do).
 
 ## Notes
+- Emulator health data can be set with `pebble emu-steps`, `emu-calories`, `emu-distance`, `emu-active-time` and `emu-heart-rate`; `emu-sleep` did not register from Alloy. PebbleOS release `sdkshell_qemu_*` images do not boot in the SDK emulator, which runs a debug ELF.
 
 - [2026-12-28] With Same as the Weather app as the source, a city picked in a face wins when the first Weather app location is the current position: Open-Meteo is used for that city and the provider is skipped. A saved first location still wins over the picked city.
 - [2026-12-28] pblkit fills add nothing to Sky or Cityscape: the SDK already smooths circles on emery and the sky dither is ours. Essential keeps pebble-fctx for its symbols.
