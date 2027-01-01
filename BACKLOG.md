@@ -1,6 +1,8 @@
 # Backlog
 
 ## Done
+- 2027-01-02 Aura Sky 1.2.0, published on 2027-01-01, carries the hill right edge fix and the AEMET wind gust fix, so neither needs its own release.
+- 2027-01-01 Pebble pages live on askmira.es (EN and ES: overview, privacy, support), from `mira-web` commit dd20bd1. The article is not published.
 
 - 2027-01-01 Checked on the watch: Real-watch check of Essential 1.9.1, LCD 1.12.1 and Pixel 1.7.1: the weekday size on Essential, and a picked city staying with Same as the Weather app (Pixel keeps its name on the date row).
 - 2027-01-01 Checked on the watch: Real-watch check of Aura LCD 1.11.0: the air quality permission, the weather readings, Quick View in each layout, day between set times, the settings page, and weather after the update.
@@ -55,11 +57,10 @@
 - coredevices/sdk-docs#43: waiting for a maintainer to approve the workflows and review. An issue on Moddable about changing `get()` itself waits for a response there.
 
 - Banners uploaded on 2026-12-28. The public store API showed only the Pixel one right after: check that Essential and LCD show theirs on the dashboard and store pages.
-- Release Aura Sky with the right edge fix, together with the AEMET wind gust fix below.
 - Decide whether to publish for Round 2 owners: it needs the real gabbro build first (layouts in the faces, round settings previews, `@rebble/clay`, round screenshots).
 - Upload the Aura AEMET banner (`docs/store/aemet-banner.png`) from the dashboard, if plugin listings have a banner field.
 - Once Essential and LCD are published with the provider support, take screenshots from both with AEMET data for the plugin's banner and listing.
-- Aura Sky and Cityscape AEMET calls, compared with what `aura-apps` learned: the key is only sent in the URL (some keys are only accepted in a header), there is no shared request budget or back-off after a 429 or a rejected key, and no warning before the 3 month expiry. The plugin handles all four.
+- Aura Sky and Cityscape AEMET OpenData calls (now only the backup behind the web files): the key is only sent in the URL (some keys are only accepted in a header), there is no shared request budget or back-off after a 429 or a rejected key, and no warning before the 3 month expiry. The plugin handles all four.
 - Round 2: try `pebble-fctx` from PBLKit for arcs and curved text before drawing them by hand.
 - Round 2 design (`docs/round2/README.md`): circular layouts for Essential, LCD and Pixel, `@rebble/clay` with the settings pages tried, then Sky and Cityscape.
 - Article about building with AI: needs one spine and fewer images, then a Spanish version. Draft in `linkedin-content/posts/pebble-design-rules/`, page uncommitted in `mira-web`. The argument about trusting AI answers on company data is a separate post.
@@ -70,10 +71,11 @@
 - Website: the five old `lcd-*` shots in `aura/assets/shots/pebble/` (sun, night, indoor, weather, stack) are unreferenced and can be deleted once approved; the web changes are uncommitted in the mira-web session.
 - SDK 4.44: pull `cloudpebble-essential` in CloudPebble and confirm it builds, and optionally test on a Pebble app older than 2.0.0. Plan and history in `docs/SDK-4.44-UPGRADE.md`.
 - The LCD 1.7.0 settings page still showed 1.6.0 on the phone, although the store's `.pbw` and the published bundle both print 1.7.0. Probably a cached phone-side JS; confirm after force-quitting the Pebble app, or reinstalling the face.
-- Sky and Cityscape: Check the Cityscape description in the dashboard (1,719 characters against a documented 1,600 cap), both categories and the banners once the store refreshes. Cityscape is still at 1.0.0 and uses one fixed skyline for every location. Hourly labels in both use the watch's time zone while the scene uses the city's. Neither has aviso, wind, UV or air pages.
+- Sky and Cityscape: Check the Cityscape description in the dashboard (1,719 characters against a documented 1,600 cap), both categories and the banners once the store refreshes. Cityscape uses one fixed skyline for every location. Hourly labels in both use the watch's time zone while the scene uses the city's. Neither has aviso, wind, UV or air pages.
 - Idea, separate Mac project outside this repo: a Swift menu-bar app that locks the Mac when the Pebble leaves range and wakes the display when it returns, using CoreBluetooth RSSI. First step is a scan test to see whether the Mac can see the Pebble as a stable device, since it pairs with the phone through the Core Devices app and may rotate its address. If not, relay through the phone. Unlocking the login screen has no public macOS API, so it would mean typing a Keychain-stored password with synthesized key events (Accessibility permission, fragile, as MacID and NearLock do).
 
 ## Notes
+- **AEMET without a key.** The plugin, Sky and Cityscape read the XML files on www.aemet.es first and use OpenData only as a backup when a key is saved. The key is never sent to www.aemet.es. The `elaborado` time in those files has no zone and is UTC. `web.js` is copied identically into the three projects, so a change goes to all of them.
 - Emulator health data can be set with `pebble emu-steps`, `emu-calories`, `emu-distance`, `emu-active-time` and `emu-heart-rate`; `emu-sleep` did not register from Alloy. PebbleOS release `sdkshell_qemu_*` images do not boot in the SDK emulator, which runs a debug ELF.
 
 - [2026-12-28] With Same as the Weather app as the source, a city picked in a face wins when the first Weather app location is the current position: Open-Meteo is used for that city and the provider is skipped. A saved first location still wins over the picked city.
