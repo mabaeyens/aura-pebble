@@ -15,8 +15,9 @@
   </style>
 </head>
 <body>
-  <p>Weather in Spain from AEMET. Get a free API key at opendata.aemet.es ("Obtener API key"; keys expire every 3 months), paste it here, then choose Aura AEMET in Settings, Weather, Weather provider.</p>
-  <input id="key" type="password" placeholder="AEMET API key" autocomplete="off" autocapitalize="off">
+  <p>Weather in Spain from AEMET, with no key and nothing to set up: choose Aura AEMET in Settings, Weather, Weather provider.</p>
+  <p>Optional: a free API key from opendata.aemet.es ("Obtener API key"; keys expire every 3 months) is used as a backup when the AEMET website does not answer.</p>
+  <input id="key" type="password" placeholder="AEMET API key (optional)" autocomplete="off" autocapitalize="off">
   <button id="save">Save</button>
   <p id="status"></p>
   <small>Locations outside Spain keep Pebble's own forecast. Saving an empty key removes it. Source: AEMET. Independent, not affiliated with AEMET.</small>
@@ -34,7 +35,7 @@
       save.disabled = false;
       try {
         var reply = await Pebble.sendMessage('plugin', { type: 'status' });
-        note.textContent = (reply.hasKey ? 'A key is saved. ' + (reply.expiry || '') : 'No key saved yet.') + ' ' + (reply.last || '');
+        note.textContent = (reply.hasKey ? 'A key is saved. ' + (reply.expiry || '') : 'No key saved, none needed.') + ' ' + (reply.last || '');
       } catch (err) {
         failed(err);
       }

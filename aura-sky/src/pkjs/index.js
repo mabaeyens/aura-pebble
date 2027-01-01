@@ -108,8 +108,8 @@ function refresh() {
   resolveLocation(s, function (loc) {
     if (!loc) { Pebble.sendAppMessage({ WX_OK: 0 }); return; }
     loc.ine = geo.nearestINE(loc.lat, loc.lon);
-    if (loc.ine && s.USE_AEMET && s.AEMET_KEY) {
-      loc.aemetKey = s.AEMET_KEY;
+    if (loc.ine && s.USE_AEMET) {
+      loc.aemetKey = s.AEMET_KEY || '';    // optional, a backup
       providers.fetchAEMET(loc, metric, ship, function (err) {
         console.log('Aura Sky: aemet failed (' + err + '), using open-meteo');
         openMeteo(loc, metric);

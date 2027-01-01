@@ -10,6 +10,7 @@
 - [2026-12-28] Published Pixel 1.7.0, after Essential 1.9.0 and LCD 1.12.0.
 - [2026-12-28] Published LCD 1.12.0: Same as the Weather app as a weather source, and fresh settings preview captures.
 - [2026-12-28] Published Essential 1.9.0 (new symbols, rain, UV, air quality, wind and gust readings, phone readings, Same as the Weather app) with new store screenshots.
+- 2027-01-01 **Published Aura AEMET 0.2.0, Aura Sky 1.2.0 and Aura Cityscape 1.2.0**: AEMET with no API key, from the XML files on www.aemet.es; a key is an optional backup. Still to check on a real watch: the plugin reading the XML files, and "AEMET web forecast" in the Sky and Cityscape logs.
 - 2026-12-28 Aura AEMET listing: Aura icons, a generic banner with no watch screens, and a description line saying the screenshots show Pebble's own Weather app.
 - 2026-12-28 Essential (not released): every symbol redrawn with pebble-fctx, rain, UV, air quality, wind and gust readings, and the calendar date centred on its ink. The sun and moon sit 1px higher in the round LCD mockup.
 - 2026-12-28 Published Aura AEMET 0.1.0, the weather provider plugin for Spain: https://apps.repebble.com/bd45eabbb9874367905eaed4. Screenshots taken on the watch.
@@ -96,7 +97,6 @@
 
 ## Pending
 - coredevices/sdk-docs#43: waiting for a maintainer to approve the workflows and review. An issue on Moddable about changing `get()` itself waits for a response there.
-- Publish a new Aura AEMET plugin version so the key renewal warning starts 3 weeks before expiry (the published one still warns at 7 days).
 
 - Banners uploaded on 2026-12-28. The public store API showed only the Pixel one right after: check that Essential and LCD show theirs on the dashboard and store pages.
 - Real-watch check of Essential 1.9.1, LCD 1.12.1 and Pixel 1.7.1: the weekday size on Essential, and a picked city staying with Same as the Weather app (Pixel keeps its name on the date row).

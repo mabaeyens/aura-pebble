@@ -1,4 +1,4 @@
-// The plugin itself: places, the AEMET key, fetching and caching. Each request starts afresh,
+// The plugin itself: places, the optional AEMET key, fetching and caching. Each request starts afresh,
 // so everything kept between runs is in localStorage, and the key in secureStorage.
 
 var BASE = 'https://opendata.aemet.es/opendata/api/prediccion/especifica/municipio/';
@@ -116,14 +116,68 @@ function cached(ine) {
   try { return JSON.parse(localStorage.getItem('forecast:' + ine)); } catch (e) { return null; }
 }
 
-/** The cached forecast if recent, else a fresh one, else the cached one if AEMET fails. */
+/** One file from www.aemet.es. No key, and its own back-off: an OpenData one must not stop it. */
+async function webFile(url, since) {
+  if (Date.now() < (stored('webBackoff') || 0)) throw fail('backoff', 'Waiting before asking AEMET again');
+  var response = await fetch(url, since ? { headers: { 'If-Modified-Since': since } } : undefined);
+  if (since && response.status === 304) return null;
+  if (!response.ok) {
+    if (response.status === 429) localStorage.setItem('webBackoff', JSON.stringify(Date.now() + RATE_BACKOFF_MS));
+    throw fail(response.status, 'AEMET returned ' + response.status);
+  }
+  return {
+    text: await response.text(),
+    modified: (response.headers && response.headers.get('Last-Modified')) || '',
+  };
+}
+
+/** When a forecast was produced, in ms; 0 if it does not say. */
+function madeAt(entry) {
+  var daily = entry && entry.daily && entry.daily[0];
+  return (daily && Date.parse(String(daily.elaborado).slice(0, 19) + 'Z')) || 0;
+}
+
+/** Both web files, one after the other, reusing the saved one when AEMET says it has not changed. */
+async function fromWeb(ine, saved) {
+  var since = (saved && saved.modified) || {};
+  var daily = await webFile(webDailyURL(ine), since.daily);
+  var hourly = await webFile(webHourlyURL(ine), since.hourly);
+  return {
+    at: Date.now(),
+    web: true,
+    daily: daily ? parseWebDaily(daily.text, ine) : saved.daily,
+    hourly: hourly ? parseWebHourly(hourly.text, ine) : saved.hourly,
+    modified: { daily: daily ? daily.modified : since.daily, hourly: hourly ? hourly.modified : since.hourly },
+  };
+}
+
+async function fromOpenData(ine, key) {
+  var daily = await aemet('diaria/' + ine, key);
+  var hourly = await aemet('horaria/' + ine, key);
+  return { at: Date.now(), daily: daily, hourly: hourly };
+}
+
+/**
+ * The cached forecast if recent, else a fresh one: from the web files, or from OpenData when they
+ * fail and a key is saved. The cached one again if neither answers.
+ */
 async function forecastFor(ine, key) {
   var saved = cached(ine);
   if (saved && Date.now() - saved.at < FRESH_MS) return saved;
   try {
-    var daily = await aemet('diaria/' + ine, key);
-    var hourly = await aemet('horaria/' + ine, key);
-    var fresh = { at: Date.now(), daily: daily, hourly: hourly };
+    var fresh;
+    try {
+      fresh = await fromWeb(ine, saved);
+    } catch (e) {
+      console.log('AEMET web forecast for ' + ine + ' failed: ' + e.message);
+      if (!key) throw e;
+      fresh = await fromOpenData(ine, key);
+    }
+    // Never swap a forecast for one produced earlier.
+    if (madeAt(fresh) && madeAt(fresh) < madeAt(saved)) {
+      saved.at = fresh.at;
+      fresh = saved;
+    }
     localStorage.setItem('forecast:' + ine, JSON.stringify(fresh));
     return fresh;
   } catch (e) {
@@ -184,9 +238,12 @@ function remember(text) {
 function lastText() {
   var last = stored('last');
   if (!last) return 'Pebble has not asked for weather yet.';
-  var at = new Date(last.at);
-  var time = ('0' + at.getHours()).slice(-2) + ':' + ('0' + at.getMinutes()).slice(-2);
-  return 'Last request at ' + time + ': ' + last.text;
+  return 'Last request at ' + clockText(last.at) + ': ' + last.text;
+}
+
+function clockText(ms) {
+  var at = new Date(ms);
+  return ('0' + at.getHours()).slice(-2) + ':' + ('0' + at.getMinutes()).slice(-2);
 }
 
 Pebble.registerSourceHandler(async function (request, respond) {
@@ -194,11 +251,6 @@ Pebble.registerSourceHandler(async function (request, respond) {
   Pebble.subscribeSource(LOCATIONS);
   Pebble.subscribeSource(UNITS);
   var key = await Pebble.secureStorage.getItem(KEY);
-  if (!key) {
-    remember('no key saved.');
-    respond.error('PLUGIN_UNAVAILABLE', 'Add an AEMET API key in the plugin settings.');
-    return;
-  }
   var where;
   try {
     where = await places();
@@ -211,15 +263,18 @@ Pebble.registerSourceHandler(async function (request, respond) {
   // A place outside Spain is left out, so Pebble's own provider serves it.
   var instances = [];
   var sent = [];
+  var made = 0;
   var problem = 'no location in Spain.';
   for (var i = 0; i < where.length; i++) {
     var place = where[i];
     place.ine = nearestINE(MUNICIPALITIES, place.coords.latitude, place.coords.longitude);
     if (!place.ine) continue;
     try {
-      var instance = shape(await forecastFor(place.ine, key), place, units, Date.now());
+      var forecast = await forecastFor(place.ine, key);
+      var instance = shape(forecast, place, units, Date.now());
       if (instance) {
         instances.push(instance);
+        if (forecast.web) made = Math.max(made, madeAt(forecast));
         sent.push(place.name + ' ' + instance.properties.temperature.numericValue.value + '°');
       }
     } catch (e) {
@@ -232,7 +287,7 @@ Pebble.registerSourceHandler(async function (request, respond) {
     respond.error('PLUGIN_UNAVAILABLE', 'No AEMET forecast for these locations.');
     return;
   }
-  remember('sent ' + sent.join(', ') + '.');
+  remember('sent ' + sent.join(', ') + (made ? '. AEMET forecast of ' + clockText(made) : '') + '.');
   respond.data({ validUntilMs: Date.now() + VALID_MS, instances: instances });
 });
 
@@ -246,6 +301,7 @@ Pebble.registerConfigHandler(async function (message, respond) {
   var key = String(message.key || '').trim();
   if (!key) {
     await Pebble.secureStorage.removeItem(KEY);
+    Pebble.refreshSources(['weather/location']);
     respond({ ok: true, hasKey: false, text: 'Key removed.' });
     return;
   }

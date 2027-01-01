@@ -113,8 +113,8 @@ function refresh() {
   resolveLocation(s, function (loc) {
     console.log('Aura Cityscape: location ' + loc.name + ' ' + loc.lat + ',' + loc.lon);
     loc.ine = geo.nearestINE(loc.lat, loc.lon);
-    if (loc.ine && s.USE_AEMET && s.AEMET_KEY) {
-      loc.aemetKey = s.AEMET_KEY;
+    if (loc.ine && s.USE_AEMET) {
+      loc.aemetKey = s.AEMET_KEY || '';    // optional, a backup
       loc.ccaa = geo.ccaaForINE(loc.ine);
       loc.avisoArea = geo.avisoAreaForINE(loc.ine);
       providers.fetchAEMET(loc, metric, sendWeather, function (err) {

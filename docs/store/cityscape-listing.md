@@ -28,13 +28,19 @@ The numbers sit on a plain panel under the scene: the temperature now, today's h
 
 Press DOWN for the next eight hours, a row of little windows where each tile is painted in that hour's sky, then again for the next six days as a skyline whose buildings grow with each day's high. SELECT asks the phone for a fresh forecast.
 
-It fetches its own weather on the phone through Open-Meteo, worldwide, with no account and no API key, so it works on install. In Spain you can switch to the official AEMET forecast with a free key. Search a city, use the phone GPS, or type a latitude and longitude, and pick Celsius or Fahrenheit. The last forecast is stored, so the town is there the moment you open the app, and if the phone is out of reach it says how old the forecast is.
+It fetches its own weather on the phone through Open-Meteo, worldwide, with no account and no API key, so it works on install. In Spain you can switch to the official AEMET forecast, with no key needed (source: AEMET). Search a city, use the phone GPS, or type a latitude and longitude, and pick Celsius or Fahrenheit. The last forecast is stored, so the town is there the moment you open the app, and if the phone is out of reach it says how old the forecast is.
 
 The town is one fixed skyline for every place. That is on purpose: the scene stays familiar, so what changes is the weather and the light.
 
 Free and open source.
 
-## What is new in 1.1.1
+## What is new in 1.2.0
+
+- AEMET in Spain no longer needs an API key: switch on "Use AEMET in Spain" and that is all.
+- A key of your own is optional, used only as a backup.
+- Fixed: the AEMET rain chance showed 0% for time blocks that run past midnight.
+
+## What was new in 1.1.1
 
 Your phone's location is now rounded to two decimals (about 1 km) before it is sent for the forecast. The weather is the same and less is shared.
 

@@ -18,7 +18,7 @@ The last forecast is stored on the watch, so the app shows something the moment 
 
 ## Data
 
-Weather comes from [Open-Meteo](https://open-meteo.com) through the phone, worldwide, with no account and no API key. In Spain you can optionally use the official [AEMET](https://opendata.aemet.es) forecast with your own free key; if AEMET does not answer, the app falls back to Open-Meteo. The watch only ever sees one small normalised forecast. The phone refreshes every 30 minutes while the app is open.
+Weather comes from [Open-Meteo](https://open-meteo.com) through the phone, worldwide, with no account and no API key. In Spain you can optionally use the official [AEMET](https://www.aemet.es) forecast, with no key; a free [AEMET OpenData](https://opendata.aemet.es) key can be added as a backup. If AEMET does not answer, the app falls back to Open-Meteo. Source: AEMET. The watch only ever sees one small normalised forecast. The phone refreshes every 30 minutes while the app is open.
 
 ## Settings
 
@@ -26,7 +26,7 @@ Open the settings from the Pebble phone app (built with [Clay](https://github.co
 
 - **Location**: search a city (worldwide typeahead), turn on phone GPS, or type a latitude and longitude. If GPS fails and no city is set, the app shows its no-forecast state instead of guessing a place.
 - **Units**: automatic (phone locale), Celsius or Fahrenheit.
-- **AEMET (Spain)**: optional switch and key.
+- **AEMET (Spain)**: optional switch, and an optional key used only as a backup.
 
 ## Known limits
 
@@ -63,7 +63,7 @@ At the top of `src/c/aura-sky.c`: `HORIZON_PCT` (sky against ground), the `DAWN_
 
 ## Privacy
 
-The watch has no internet. The phone fetches the weather from Open-Meteo, using the phone's GPS position or the city you picked in the settings, and city searches in the settings page go to Open-Meteo's geocoder. If you add your own AEMET key, the phone sends it to `opendata.aemet.es` to get the official forecast in Spain, and the key stays in the app's settings on the phone. The app declares exactly the permissions it uses, and the Pebble app asks you to approve them: Internet to `api.open-meteo.com` (the forecast, required), `air-quality-api.open-meteo.com` (air quality, optional), `geocoding-api.open-meteo.com` (city search, optional) and `opendata.aemet.es` (AEMET in Spain, optional), and Location (the weather where you are, optional: without it, pick a city in the settings). The permission prompts need the Pebble phone app 2.0.0 or later. There are no accounts and no analytics, and the app stores its settings only on the phone and the watch.
+The watch has no internet. The phone fetches the weather from Open-Meteo, using the phone's GPS position or the city you picked in the settings, and city searches in the settings page go to Open-Meteo's geocoder. With AEMET switched on and a location in Spain, the phone gets the forecast from `www.aemet.es` with the code of the nearest municipality. If you add your own AEMET key, it is sent only to `opendata.aemet.es`, when the website does not answer, and it stays in the app's settings on the phone. The app declares exactly the permissions it uses, and the Pebble app asks you to approve them: Internet to `api.open-meteo.com` (the forecast, required), `air-quality-api.open-meteo.com` (air quality, optional), `geocoding-api.open-meteo.com` (city search, optional) and `opendata.aemet.es` (AEMET in Spain, optional), and Location (the weather where you are, optional: without it, pick a city in the settings). The permission prompts need the Pebble phone app 2.0.0 or later. There are no accounts and no analytics, and the app stores its settings only on the phone and the watch.
 
 ## Fonts and licenses
 

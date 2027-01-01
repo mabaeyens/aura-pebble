@@ -5,6 +5,7 @@
 
 var N = require('./normalise');
 var cap = require('./capaviso');
+var web = require('./web');
 
 var HOURS_N = 8;
 var DAYS_N = 6;
@@ -147,7 +148,11 @@ function fetchAir(loc, cb) {
   }, function () { cb(0); });
 }
 
-// ---- AEMET (Spain, key required) -------------------------------------------
+// ---- AEMET (Spain) ----------------------------------------------------------
+// The keyless XML files on www.aemet.es first (web.js parses them into the OpenData
+// shape); OpenData only when they fail and the user saved a key. The key never goes
+// to www.aemet.es.
+//
 // Two-call model per endpoint: an envelope carrying a temporary `datos` URL,
 // then the payload at that URL (docs/01). Daily and hourly are separate
 // endpoints. AEMET always reports Celsius, so F is converted here; the hourly
@@ -165,10 +170,37 @@ function aemetEnvelope(url, onOk, onErr) {
 }
 
 function fetchAEMET(loc, isMetric, onOk, onErr) {
+  fetchAEMETWeb(loc, isMetric, onOk, function (err) {
+    if (!loc.aemetKey) { onErr(err); return; }
+    console.log(err + ', trying OpenData with the key');
+    fetchAEMETOpenData(loc, isMetric, onOk, onErr);
+  });
+}
+
+// Two requests, one after the other.
+function fetchAEMETWeb(loc, isMetric, onOk, onErr) {
+  function failed(err) { onErr('aemet web ' + err); }
+  xhrText(web.webDailyURL(loc.ine), 15000, function (daily) {
+    xhrText(web.webHourlyURL(loc.ine), 15000, function (hourly) {
+      var w;
+      try {
+        var dd = web.parseWebDaily(daily, loc.ine);
+        w = shapeAEMET(dd, web.parseWebHourly(hourly, loc.ine), loc, isMetric);
+        console.log('AEMET web forecast for ' + loc.ine + ', made ' + dd[0].elaborado + ' UTC');
+      } catch (e) { failed(e); return; }
+      onOk(w);
+    }, failed);
+  }, failed);
+}
+
+function fetchAEMETOpenData(loc, isMetric, onOk, onErr) {
   var key = encodeURIComponent(loc.aemetKey);
   aemetEnvelope(AEMET_BASE + 'diaria/' + loc.ine + '?api_key=' + key, function (daily) {
     aemetEnvelope(AEMET_BASE + 'horaria/' + loc.ine + '?api_key=' + key, function (hourly) {
-      try { onOk(shapeAEMET(daily, hourly, loc, isMetric)); }
+      try {
+        onOk(shapeAEMET(daily, hourly, loc, isMetric));
+        console.log('AEMET OpenData forecast for ' + loc.ine);
+      }
       catch (e) { onErr('aemet shape: ' + e); }
     }, onErr);
   }, onErr);
@@ -213,6 +245,7 @@ function popByHour(arr) {
     var p = arr[i].periodo || '';
     if (p.length !== 4) continue;
     var a = pInt(p.slice(0, 2)), b = pInt(p.slice(2, 4)), v = pInt(arr[i].value);
+    if (b <= a) b += 24;
     for (var h2 = a; h2 < b && h2 < 24; h2++) out[h2] = v;
   }
   return out;
@@ -246,15 +279,24 @@ function hhmmToday(hhmm) {
 }
 
 function shapeAEMET(daily, hourly, loc, isMetric) {
-  var dd = daily[0].prediccion.dia;      // daily blocks per day
-  var hd = hourly[0].prediccion.dia;     // hourly arrays per day
   var now = new Date();
+  var today = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' +
+              ('0' + now.getDate()).slice(-2);
+  // Match days by date: the files can still lead with yesterday for part of the morning.
+  function fromToday(days) {
+    var out = days.filter(function (d) { return String(d.fecha).slice(0, 10) >= today; });
+    if (!out.length || String(out[0].fecha).slice(0, 10) !== today) throw new Error('no forecast for today');
+    return out;
+  }
+  var dd = fromToday(daily[0].prediccion.dia);      // daily blocks per day
+  var hd = fromToday(hourly[0].prediccion.dia);     // hourly arrays per day
   var nowHour = now.getHours();
   var unixNow = Math.floor(Date.now() / 1000);
 
   // The current hour plus the next 8 across today and tomorrow; the current one feeds
   // the hero and is dropped from the strip, whose tile 0 is the next hour.
   var hours = [];
+  var first = null, firstHour = '';    // what "now" is read from
   for (var di = 0; di < hd.length && hours.length < HOURS_N + 1; di++) {
     var day = hd[di];
     var temp = byHour(day.temperatura);
@@ -264,10 +306,12 @@ function shapeAEMET(daily, hourly, loc, isMetric) {
       var pp = ('0' + h).slice(-2);
       if (temp[pp] === undefined) continue;
       if (di === 0 && h < nowHour) continue;
+      if (!first) { first = day; firstHour = pp; }
       hours.push({ temp: N.i8(toF(pInt(temp[pp]), isMetric)),
                    code: N.aemetToCode(sky[pp] || ''), pop: N.u8(pops[h]) });
     }
   }
+  if (!first) throw new Error('no hours left in the forecast');
   while (hours.length < HOURS_N + 1) hours.push({ temp: 0, code: 1, pop: 0 });
   var nowSlot = hours[0];
   hours = hours.slice(1);
@@ -287,11 +331,11 @@ function shapeAEMET(daily, hourly, loc, isMetric) {
     }
   }
 
-  var hh = ('0' + nowHour).slice(-2);
-  var hum = byHour(hd[0].humedadRelativa);
-  var feels = byHour(hd[0].sensTermica);          // apparent temp, may be absent
-  var precip = byHour(hd[0].precipitacion);
-  var wind = windAt(hd[0], hh);
+  var hh = firstHour;
+  var hum = byHour(first.humedadRelativa);
+  var feels = byHour(first.sensTermica);          // apparent temp, may be absent
+  var precip = byHour(first.precipitacion);
+  var wind = windAt(first, hh);
 
   return {
     ok: 1,

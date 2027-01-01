@@ -27,13 +27,19 @@ Aura Sky Weather turns the weather into a sky. The whole screen is a sky painted
 
 Press DOWN for the next six hours, each hour painted as the sky will look then, with the temperature trend drawn across them and a rain-chance bar underneath. Press DOWN again for six days of temperature ranges, coloured by Aura's own temperature ramp, so a cold day reads blue and a hot one red. SELECT refreshes.
 
-It fetches its own forecast on the phone through Open-Meteo, worldwide, with no account and no API key. Search a city, use GPS, or type coordinates, and pick Celsius or Fahrenheit. In Spain you can use the official AEMET forecast with a free key of your own.
+It fetches its own forecast on the phone through Open-Meteo, worldwide, with no account and no API key. Search a city, use GPS, or type coordinates, and pick Celsius or Fahrenheit. In Spain you can use the official AEMET forecast, with no key. Source: AEMET.
 
 The last forecast is kept on the watch, so the sky is there the moment you open the app, and it is marked as old when it is stale. If the phone cannot reach the forecast, the app says so instead of showing a blank screen.
 
 Free and open source. Pebble Time 2 only.
 
-## What is new in 1.1.2
+## What is new in 1.2.0
+
+- AEMET in Spain no longer needs an API key: switch on "Use AEMET in Spain" and that is all.
+- A key of your own is optional, used only as a backup.
+- Fixed: the AEMET rain chance showed 0% for time blocks that run past midnight.
+
+## What was new in 1.1.2
 
 A new forecast is now drawn once when it arrives, not on every message, which saves battery.
 

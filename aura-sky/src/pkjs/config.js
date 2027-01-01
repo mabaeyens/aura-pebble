@@ -50,10 +50,10 @@ var config = [
     "items": [
       { "type": "heading", "defaultValue": "AEMET (Spain)" },
       { "type": "text",
-        "defaultValue": "Optional. In Spain, use the official AEMET forecast instead of Open-Meteo. Needs a free API key from opendata.aemet.es. If AEMET does not answer, the app falls back to Open-Meteo." },
+        "defaultValue": "Optional. In Spain, use the official AEMET forecast instead of Open-Meteo. No API key needed. A free key from opendata.aemet.es can be added as a backup. If AEMET does not answer, the app falls back to Open-Meteo. Source: AEMET." },
       { "type": "toggle", "messageKey": "USE_AEMET",
         "label": "Use AEMET in Spain", "defaultValue": false },
-      { "type": "input", "messageKey": "AEMET_KEY", "label": "AEMET API key",
+      { "type": "input", "messageKey": "AEMET_KEY", "label": "AEMET API key (optional)",
         "attributes": { "placeholder": "paste your key", "autocomplete": "off" } },
     ],
   },

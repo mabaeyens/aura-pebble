@@ -1,7 +1,7 @@
 {
   "name": "aura-aemet",
   "author": "mabaeyens",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "scripts": {
     "test": "node build.js && node --test test/*.test.js"
   },
@@ -15,11 +15,21 @@
         "name": "Internet",
         "parameters": {
           "domains": [
-            "opendata.aemet.es"
+            "www.aemet.es"
           ]
         },
         "reason": "To get the forecast from AEMET",
         "required": true
+      },
+      {
+        "name": "Internet",
+        "parameters": {
+          "domains": [
+            "opendata.aemet.es"
+          ]
+        },
+        "reason": "Backup source for the forecast, if you save your own AEMET key",
+        "required": false
       },
       {
         "name": "Location",
@@ -28,7 +38,7 @@
       }
     ],
     "plugin": {
-      "description": "Weather in Spain from AEMET, the Spanish met office, for your weather locations. Needs your own free AEMET OpenData API key. Independent, not affiliated with AEMET. Source: AEMET.",
+      "description": "Weather in Spain from AEMET, the Spanish met office, for your weather locations. No API key needed. Independent, not affiliated with AEMET. Source: AEMET.",
       "script": "src/plugin/index.js",
       "sources": [
         {
