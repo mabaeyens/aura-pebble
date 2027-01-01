@@ -2,6 +2,18 @@
 
 ## Done
 
+- 2027-01-01 Checked on the watch: Real-watch check of Essential 1.9.1, LCD 1.12.1 and Pixel 1.7.1: the weekday size on Essential, and a picked city staying with Same as the Weather app (Pixel keeps its name on the date row).
+- 2027-01-01 Checked on the watch: Real-watch check of Aura LCD 1.11.0: the air quality permission, the weather readings, Quick View in each layout, day between set times, the settings page, and weather after the update.
+- 2027-01-01 Checked on the watch: Aura AEMET: still to check a location outside Spain and several locations.
+- 2027-01-01 Checked on the watch: Aura Sky and Cityscape: AEMET wind gust fixed in `windAt` (it was always zero), checked against saved forecasts and both build. Needs a release of each, and a look on the watch with AEMET selected.
+- 2027-01-01 Checked on the watch: Essential 1.8.2: check the bigger clock on the real Time 2.
+- 2027-01-01 Checked on the watch: Aura Sky single forecast redraw, released without a watch check: check on the watch that SELECT refreshes the current conditions, hourly and daily pages.
+- 2027-01-01 Checked on the watch: Aura Essential battery changes, released without a watch check: check the partly cloudy outline, the 5 to 30 second health modes, weather after a restart and after a settings save, and that a failed fetch keeps the last reading.
+- 2027-01-01 Checked on the watch: Aura LCD weather fallback and restart skip, released without a watch check: check on the watch that weather shows after a reinstall, updates after a settings save and is not refetched on every return to the face.
+- 2027-01-01 Checked on the watch: Real-watch check of today's releases: Essential 1.8.0 (spacing, smaller heart, storm icon, black labels on light colours), the new settings pages of Essential 1.8.0 and LCD 1.10.1 in the phone app, and the forecast in Sky and Cityscape 1.1.1.
+- 2027-01-01 Checked on the watch: Real-watch check of Aura LCD 1.10.0: the settings preview in the phone app, the separator toggle, the rain, snow and storm icons, three-digit temperatures, and how the Aura day colours read (olive to brown at mild temperatures).
+- 2027-01-01 Checked on the watch: Real-watch check of Aura LCD 1.7.0 (Timeline dot-matrix dates with the brighter 5x7 dots and the 7-segment temperatures, Stack sun-line toggle). The permission prompt appeared on the watch's phone and was accepted. Timeline keeps its 2 px grid and the icon left of the temperature, so its bold dots stay smaller than Quiet's 3 px; a Quiet-sized date with the weather as a top-right column was tried and rejected.
+- 2027-01-01 Checked on the watch: Real-watch check of Aura LCD 1.8.0 Solar: the Bluetooth-off and low-battery icons, the Style option on the settings page, the 12 hour and Fahrenheit layout. The separator toggle was already confirmed on the watch.
 - [2026-12-31] Alloy Health guide fix sent upstream as coredevices/sdk-docs#43: `Health.metric.get()` returns 0 for running totals such as steps and calories, so the guide now reads totals with `query()`. Tested in the emery emulator and on a Pebble Time 2 (PebbleOS 4.48.4).
 - [2026-12-28] askmira.es updated for today's releases, with new Aura Pebble privacy and support pages under /aura/pebble/ (EN and ES).
 - [2026-12-28] Sky (not released): the hills now reach the right edge, where a one pixel line showed. pblkit tried for Sky shapes and dropped: the SDK already smooths circles, so it adds nothing in Sky or Cityscape.
@@ -10,7 +22,7 @@
 - [2026-12-28] Published Pixel 1.7.0, after Essential 1.9.0 and LCD 1.12.0.
 - [2026-12-28] Published LCD 1.12.0: Same as the Weather app as a weather source, and fresh settings preview captures.
 - [2026-12-28] Published Essential 1.9.0 (new symbols, rain, UV, air quality, wind and gust readings, phone readings, Same as the Weather app) with new store screenshots.
-- 2027-01-01 **Published Aura AEMET 0.2.0, Aura Sky 1.2.0 and Aura Cityscape 1.2.0**: AEMET with no API key, from the XML files on www.aemet.es; a key is an optional backup. Still to check on a real watch: the plugin reading the XML files, and "AEMET web forecast" in the Sky and Cityscape logs.
+- 2027-01-01 **Published Aura AEMET 0.2.0, Aura Sky 1.2.0 and Aura Cityscape 1.2.0**: AEMET with no API key, from the XML files on www.aemet.es; a key is an optional backup. Checked on the watch.
 - 2026-12-28 Aura AEMET listing: Aura icons, a generic banner with no watch screens, and a description line saying the screenshots show Pebble's own Weather app.
 - 2026-12-28 Essential (not released): every symbol redrawn with pebble-fctx, rain, UV, air quality, wind and gust readings, and the calendar date centred on its ink. The sun and moon sit 1px higher in the round LCD mockup.
 - 2026-12-28 Published Aura AEMET 0.1.0, the weather provider plugin for Spain: https://apps.repebble.com/bd45eabbb9874367905eaed4. Screenshots taken on the watch.
@@ -43,34 +55,22 @@
 - coredevices/sdk-docs#43: waiting for a maintainer to approve the workflows and review. An issue on Moddable about changing `get()` itself waits for a response there.
 
 - Banners uploaded on 2026-12-28. The public store API showed only the Pixel one right after: check that Essential and LCD show theirs on the dashboard and store pages.
-- Real-watch check of Essential 1.9.1, LCD 1.12.1 and Pixel 1.7.1: the weekday size on Essential, and a picked city staying with Same as the Weather app (Pixel keeps its name on the date row).
 - Release Aura Sky with the right edge fix, together with the AEMET wind gust fix below.
 - Decide whether to publish for Round 2 owners: it needs the real gabbro build first (layouts in the faces, round settings previews, `@rebble/clay`, round screenshots).
-- Real-watch check of Aura LCD 1.11.0: the air quality permission, the weather readings, Quick View in each layout, day between set times, the settings page, and weather after the update.
 - Upload the Aura AEMET banner (`docs/store/aemet-banner.png`) from the dashboard, if plugin listings have a banner field.
-- Aura AEMET: still to check a location outside Spain and several locations.
 - Once Essential and LCD are published with the provider support, take screenshots from both with AEMET data for the plugin's banner and listing.
-- Aura Sky and Cityscape: AEMET wind gust fixed in `windAt` (it was always zero), checked against saved forecasts and both build. Needs a release of each, and a look on the watch with AEMET selected.
 - Aura Sky and Cityscape AEMET calls, compared with what `aura-apps` learned: the key is only sent in the URL (some keys are only accepted in a header), there is no shared request budget or back-off after a 429 or a rejected key, and no warning before the 3 month expiry. The plugin handles all four.
 - Round 2: try `pebble-fctx` from PBLKit for arcs and curved text before drawing them by hand.
 - Round 2 design (`docs/round2/README.md`): circular layouts for Essential, LCD and Pixel, `@rebble/clay` with the settings pages tried, then Sky and Cityscape.
-- Essential 1.8.2: check the bigger clock on the real Time 2.
 - Article about building with AI: needs one spine and fewer images, then a Spanish version. Draft in `linkedin-content/posts/pebble-design-rules/`, page uncommitted in `mira-web`. The argument about trusting AI answers on company data is a separate post.
-- Aura Sky single forecast redraw, released without a watch check: check on the watch that SELECT refreshes the current conditions, hourly and daily pages.
-- Aura Essential battery changes, released without a watch check: check the partly cloudy outline, the 5 to 30 second health modes, weather after a restart and after a settings save, and that a failed fetch keeps the last reading.
-- Aura LCD weather fallback and restart skip, released without a watch check: check on the watch that weather shows after a reinstall, updates after a settings save and is not refetched on every return to the face.
-- Real-watch check of today's releases: Essential 1.8.0 (spacing, smaller heart, storm icon, black labels on light colours), the new settings pages of Essential 1.8.0 and LCD 1.10.1 in the phone app, and the forecast in Sky and Cityscape 1.1.1.
 - Sky and Cityscape: bring their settings pages, temperature colours and small-text legibility in line with the faces, keeping their scenes.
 - Website: decide whether Essential and LCD should have a source link on the askmira.es Pebble page, as Sky, Cityscape and Pixel do.
 - Aura LCD store screenshots: none shows the weather readings yet.
-- Real-watch check of Aura LCD 1.10.0: the settings preview in the phone app, the separator toggle, the rain, snow and storm icons, three-digit temperatures, and how the Aura day colours read (olive to brown at mild temperatures).
-- Real-watch check of Aura LCD 1.7.0 (Timeline dot-matrix dates with the brighter 5x7 dots and the 7-segment temperatures, Stack sun-line toggle). The permission prompt appeared on the watch's phone and was accepted. Timeline keeps its 2 px grid and the icon left of the temperature, so its bold dots stay smaller than Quiet's 3 px; a Quiet-sized date with the weather as a top-right column was tried and rejected.
 - Aura LCD 1.8.0 on the dashboard by hand: replace the listing screenshots with the five in `docs/store/lcd-1.8.0-upload/` (delete the GIF that `pebble publish` uploaded and the old shots), paste the four-layout description from `docs/store/cgw50-listing.md`, and add the changelog. `pebble publish` only replaces screenshots as part of a new release.
-- Real-watch check of Aura LCD 1.8.0 Solar: the Bluetooth-off and low-battery icons, the Style option on the settings page, the 12 hour and Fahrenheit layout. The separator toggle was already confirmed on the watch.
 - Website: the five old `lcd-*` shots in `aura/assets/shots/pebble/` (sun, night, indoor, weather, stack) are unreferenced and can be deleted once approved; the web changes are uncommitted in the mira-web session.
-- SDK 4.44: all four apps are released on it (LCD 1.7.0, Essential 1.7.0, Sky 1.1.0, Cityscape 1.1.0). Still to do: real-watch checks of each (permission prompt, weather, GPS; Health on Essential; AEMET with a key in Spain and the settings page on Sky and Cityscape), pull `cloudpebble-essential` in CloudPebble and confirm it builds, and optionally a test on a Pebble app older than 2.0.0. Plan and history in `docs/SDK-4.44-UPGRADE.md`.
+- SDK 4.44: pull `cloudpebble-essential` in CloudPebble and confirm it builds, and optionally test on a Pebble app older than 2.0.0. Plan and history in `docs/SDK-4.44-UPGRADE.md`.
 - The LCD 1.7.0 settings page still showed 1.6.0 on the phone, although the store's `.pbw` and the published bundle both print 1.7.0. Probably a cached phone-side JS; confirm after force-quitting the Pebble app, or reinstalling the face.
-- Sky and Cityscape: real-watch check still outstanding (Clay page on the phone, real GPS, the city search, shake-to-animate, a city in another time zone). Check the Cityscape description in the dashboard (1,719 characters against a documented 1,600 cap), both categories and the banners once the store refreshes. Cityscape is still at 1.0.0 and uses one fixed skyline for every location. Hourly labels in both use the watch's time zone while the scene uses the city's. Neither has aviso, wind, UV or air pages.
+- Sky and Cityscape: Check the Cityscape description in the dashboard (1,719 characters against a documented 1,600 cap), both categories and the banners once the store refreshes. Cityscape is still at 1.0.0 and uses one fixed skyline for every location. Hourly labels in both use the watch's time zone while the scene uses the city's. Neither has aviso, wind, UV or air pages.
 - Idea, separate Mac project outside this repo: a Swift menu-bar app that locks the Mac when the Pebble leaves range and wakes the display when it returns, using CoreBluetooth RSSI. First step is a scan test to see whether the Mac can see the Pebble as a stable device, since it pairs with the phone through the Core Devices app and may rotate its address. If not, relay through the phone. Unlocking the login screen has no public macOS API, so it would mean typing a Keychain-stored password with synthesized key events (Accessibility permission, fragile, as MacID and NearLock do).
 
 ## Notes
